@@ -11,7 +11,7 @@ Usage:
 import argparse
 import json
 import sys
-from datetime import datetime, timezone
+from datetime import datetime, timedelta
 from pathlib import Path
 
 import httpx
@@ -20,12 +20,17 @@ SCENARIOS_FILE = Path(__file__).resolve().parents[1] / "data" / "sample_alerts.j
 DEFAULT_URL = "http://localhost:8000/api/v1/alerts/webhook"
 
 
-def as_resolved(payload: dict) -> dict:
-    now = datetime.now(timezone.utc).isoformat()
+def as_resolved(payload: dict, duration_min: int) -> dict:
+    # Scenarios replay a fixed incident window (commits/logs/metrics are timestamped
+    # around startsAt), so resolution is relative to startsAt rather than wall-clock now.
+    def ends_at(alert: dict) -> str:
+        starts = datetime.fromisoformat(alert["startsAt"].replace("Z", "+00:00"))
+        return (starts + timedelta(minutes=duration_min)).isoformat()
+
     return {
         **payload,
         "status": "resolved",
-        "alerts": [{**alert, "status": "resolved", "endsAt": now} for alert in payload["alerts"]],
+        "alerts": [{**alert, "status": "resolved", "endsAt": ends_at(alert)} for alert in payload["alerts"]],
     }
 
 
@@ -35,6 +40,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("scenario", nargs="?", default="high_error_rate", choices=sorted(scenarios))
     parser.add_argument("--resolve", action="store_true", help="send the resolved form of the alert")
+    parser.add_argument("--duration", type=int, default=47, help="minutes from startsAt to resolution")
     parser.add_argument("--url", default=DEFAULT_URL)
     parser.add_argument("--list", action="store_true", help="list scenarios and exit")
     args = parser.parse_args()
@@ -45,7 +51,7 @@ def main() -> int:
 
     payload = scenarios[args.scenario]
     if args.resolve:
-        payload = as_resolved(payload)
+        payload = as_resolved(payload, args.duration)
 
     try:
         resp = httpx.post(args.url, json=payload, timeout=10)

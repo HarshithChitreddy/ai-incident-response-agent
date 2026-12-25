@@ -10,7 +10,10 @@ export function timeAgo(iso) {
   if (minutes < 60) return `${minutes}m ago`;
   const hours = Math.floor(minutes / 60);
   if (hours < 48) return `${hours}h ${minutes % 60}m ago`;
-  return `${Math.floor(hours / 24)}d ago`;
+  // Older incidents (e.g. replayed scenarios) read better as a timestamp than "123d ago"
+  return new Date(iso).toLocaleString("en-US", {
+    month: "short", day: "numeric", hour: "2-digit", minute: "2-digit", hour12: false, timeZone: "UTC",
+  }) + " UTC";
 }
 
 export function duration(startIso, endIso) {
