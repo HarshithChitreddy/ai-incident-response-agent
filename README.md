@@ -144,11 +144,27 @@ Block Kit, and the postmortem.
 cd backend
 python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements-dev.txt
-pytest            # 60 tests: webhook, tools, agent flow, RAG relevance, ML, Slack
+pytest            # 63 tests: webhook, tools, agent flow, RAG relevance, ML, Slack
 ```
 
 Tests run on in-memory SQLite with mock LLM forced on — no infra, no tokens. RAG tests
 run real MiniLM embeddings and assert retrieval relevance per alert class.
+
+### End-to-end smoke test
+
+With Docker Compose and Python 3 installed, start the full stack and run the smoke
+test from the repository root:
+
+```bash
+MOCK_LLM=true SLACK_WEBHOOK_URL= ANTHROPIC_API_KEY= docker compose up --build --detach
+python3 scripts/smoke_test.py
+docker compose down
+```
+
+The smoke test checks that the frontend serves HTML, the backend is healthy, a
+firing Alertmanager webhook creates an incident, and mock triage completes with an
+analysis. The first run may download the local runbook embedding model. CI runs this
+smoke test after the backend tests and frontend build.
 
 ## Project structure
 
@@ -161,10 +177,10 @@ backend/app/
   ml/         severity model training/inference + 12-case agent eval harness
   services/   LLM seam (mock/real), Slack service, incident ingestion
   models/     SQLAlchemy: incidents, events, runs, trace steps, slack messages
-backend/tests/  60 pytest tests
+backend/tests/  63 pytest tests
 frontend/       React dashboard (Vite, nginx + /api proxy in docker)
 data/           synthetic alerts/logs/metrics/commits, runbooks, eval set
-scripts/        send_alert.py — Alertmanager-compatible simulator
+scripts/        send_alert.py — webhook simulator; smoke_test.py — live stack smoke test
 ```
 
 ## Resume bullets
@@ -177,5 +193,5 @@ scripts/        send_alert.py — Alertmanager-compatible simulator
 >   with per-section markdown chunking, plus a trained scikit-learn severity classifier
 >   (**86.9% accuracy / 0.85 macro-F1**) served behind a heuristic-fallback interface.
 > - Designed a mock-LLM seam replicating Claude's wire format, enabling token-free
->   end-to-end testing of the full agent loop (60 pytest tests), with per-step agent
+>   end-to-end testing of the full agent loop (63 pytest tests), with per-step agent
 >   traces persisted to PostgreSQL and rendered in a React ops dashboard.
