@@ -31,7 +31,7 @@ def wait_for_service(url: str, deadline: float) -> None:
             if status == 200:
                 return
             last_error = f"HTTP {status}"
-        except (urllib.error.URLError, TimeoutError) as exc:
+        except (urllib.error.URLError, ConnectionError, TimeoutError) as exc:
             last_error = str(exc)
         time.sleep(2)
     raise RuntimeError(f"Service did not become ready at {url}: {last_error}")
