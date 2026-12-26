@@ -262,3 +262,57 @@ async def test_mock_reports_usage_and_model():
     assert resp.model == "mock/claude-opus-4-8"
     assert resp.usage["input_tokens"] > 0
     assert resp.usage["output_tokens"] > 0
+
+
+_DB_POOL_PAYLOAD = {
+    "incident": {
+        "alertname": "DBConnectionPoolExhausted",
+        "service": "orders-service",
+        "title": "orders-service DB connection pool exhausted (0 idle of 5)",
+        "description": "Requests are queueing and timing out waiting for a connection.",
+        "started_at": "2026-07-07T14:20:00+00:00",
+        "resolved_at": "2026-07-07T15:07:00+00:00",
+    },
+    "analysis": {
+        "root_cause": "Commit e71a5cd90b26 is the most likely cause.",
+        "confidence": 0.72,
+        "user_impact": "Order placement is timing out.",
+        "recommended_runbook_steps": ["Restore the DB pool max size to 20."],
+    },
+    "timeline": [
+        {"at": "2026-07-07T14:20:00+00:00", "event": "alert fired, incident opened"},
+        {"at": "2026-07-07T15:07:00+00:00", "event": "incident resolved"},
+    ],
+}
+
+
+async def test_mock_slack_brief_describes_the_actual_incident():
+    resp = await MockLLMClient().create_message(
+        system="Write a Slack incident brief.",
+        messages=[{"role": "user", "content": f"Write the Slack brief:\n{json.dumps(_DB_POOL_PAYLOAD)}"}],
+    )
+    assert "DBConnectionPoolExhausted — orders-service" in resp.text
+    assert "e71a5cd90b26" in resp.text
+    assert "14:20 UTC" in resp.text
+    assert "payment" not in resp.text.lower()
+
+
+async def test_mock_postmortem_describes_the_actual_incident():
+    resp = await MockLLMClient().create_message(
+        system="You write blameless engineering postmortems.",
+        messages=[{"role": "user", "content": f"Write the postmortem:\n{json.dumps(_DB_POOL_PAYLOAD)}"}],
+    )
+    assert resp.text.startswith("# Postmortem: DBConnectionPoolExhausted on orders-service")
+    assert "- 15:07 — incident resolved" in resp.text
+    assert "e71a5cd90b26" in resp.text
+    assert "payment" not in resp.text.lower()
+
+
+async def test_mock_analysis_uses_scenario_narrative():
+    resp = await MockLLMClient().create_message(
+        system="triage",
+        messages=[{"role": "user", "content": "alertname: HighLatencyP95 on search-service"}],
+    )
+    analysis = json.loads(resp.text)
+    assert "search-service" in analysis["user_impact"]
+    assert "synonym" in analysis["recommended_runbook_steps"][0].lower()

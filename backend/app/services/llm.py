@@ -9,8 +9,8 @@ intact for replay on the real API and makes the mock indistinguishable in shape.
 
 The mock drives a realistic triage loop: given tools, it calls each one exactly
 once (in the order provided) with schema-valid fake inputs, then emits a final
-analysis. Prompts mentioning "postmortem" or "slack" get matching canned text,
-so every Phase 2 node has a plausible output to parse.
+analysis. Prompts mentioning "postmortem" or "slack" get text built from the
+incident in the prompt plus per-alertname narrative, so demos read coherently.
 """
 
 from __future__ import annotations
@@ -246,17 +246,36 @@ class MockLLMClient:
                     return shas
         return []
 
+    @staticmethod
+    def _prompt_payload(messages: list[Message]) -> dict[str, Any]:
+        """The generation prompts embed incident + analysis JSON after a header
+        line; recover it so briefs and postmortems describe the actual incident."""
+        for msg in reversed(messages):
+            content = msg.get("content")
+            if msg.get("role") == "user" and isinstance(content, str) and "{" in content:
+                try:
+                    payload = json.loads(content[content.index("{") :])
+                except ValueError:
+                    continue
+                if isinstance(payload, dict):
+                    return payload
+        return {}
+
     def _final_text(self, system: str, messages: list[Message]) -> str:
         service = self._detect_service(messages)
         blob = (system + " " + json.dumps(messages, default=str)).lower()
+        payload = self._prompt_payload(messages)
+        incident = payload.get("incident") or {}
+        alertname = incident.get("alertname") or self._detect_alertname(messages)
+        scenario = _SCENARIOS.get(alertname, _SCENARIOS["HighErrorRate"])
 
         if "postmortem" in blob:
-            return _POSTMORTEM_TEMPLATE.format(service=service)
+            return _render_postmortem(scenario, service, payload)
         if "slack" in blob:
-            return _SLACK_BRIEF_TEMPLATE.format(service=service)
+            return _render_slack_brief(scenario, service, payload)
 
         shas = self._ranked_shas_from_tools(messages)
-        top_sha = shas[0] if shas else "9f2c41ab7e03"
+        top_sha = shas[0] if shas else scenario["default_commit"]
         runner_up = shas[1] if len(shas) > 1 else "4b8e19d3c5f7"
 
         analysis = {
@@ -265,11 +284,7 @@ class MockLLMClient:
                 f"regression on {service} began, touches the failing code path, and carries "
                 f"risky change markers that match the observed symptoms."
             ),
-            "why_it_might_be_wrong": (
-                "An upstream dependency degraded in the same window — if it was failing "
-                "independently, the top-ranked commit is an aggravator rather than the root "
-                "cause, and rolling back alone will not fully recover."
-            ),
+            "why_it_might_be_wrong": scenario["why_it_might_be_wrong"],
             "competing_candidates": [
                 {
                     "commit": top_sha,
@@ -284,66 +299,187 @@ class MockLLMClient:
             ],
             "confidence": 0.72,
             "severity": "critical",
-            "user_impact": (
-                f"~12% of {service} confirmations failing (~19 orders/min at current traffic); "
-                "affected users see a payment error and may retry or abandon checkout."
-            ),
-            "recommended_runbook_steps": [
-                "Roll back to the previous release (see deploy-rollback runbook).",
-                "Disable the no-backoff retry wrapper before any forward fix.",
-                "Verify error rate returns under 1% for 15 consecutive minutes.",
-            ],
+            "user_impact": scenario["user_impact"].format(service=service),
+            "recommended_runbook_steps": scenario["steps"],
         }
         return json.dumps(analysis, indent=2)
 
 
-_SLACK_BRIEF_TEMPLATE = """\
-:rotating_light: *[CRITICAL] HighErrorRate — {service}*
+# Per-alert narrative for mock mode, keyed by alertname. The real model writes
+# this from evidence; the mock needs it so demos read coherently per scenario.
+_SCENARIOS: dict[str, dict[str, Any]] = {
+    "HighErrorRate": {
+        "default_commit": "9f2c41ab7e03",
+        "owner": "payments on-call",
+        "symptom": "payment authorization timeouts on POST /api/checkout/confirm",
+        "why_it_might_be_wrong": (
+            "An upstream dependency degraded in the same window — if it was failing "
+            "independently, the top-ranked commit is an aggravator rather than the root "
+            "cause, and rolling back alone will not fully recover."
+        ),
+        "user_impact": (
+            "~12% of {service} confirmations failing (~19 orders/min at current traffic); "
+            "affected users see a payment error and may retry or abandon checkout."
+        ),
+        "steps": [
+            "Roll back to the previous release (see deploy-rollback runbook).",
+            "Disable the no-backoff retry wrapper before any forward fix.",
+            "Verify error rate returns under 1% for 15 consecutive minutes.",
+        ],
+        "mechanism": (
+            "The 2s gateway deadline sat below the upstream's ~2.1s p50, so most authorization "
+            "calls timed out; 3-attempt retries without backoff tripled request volume."
+        ),
+        "resolution": "Rolled back to the prior release, restoring the 5s timeout.",
+        "action_items": [
+            "Add a canary stage gating deploys on checkout error rate.",
+            "Require backoff + jitter on all retry wrappers (lint rule).",
+            "Alert when a client deadline is configured below upstream p95.",
+        ],
+        "prevention": "Timeout changes must cite measured upstream latency percentiles in the PR.",
+    },
+    "DBConnectionPoolExhausted": {
+        "default_commit": "e71a5cd90b26",
+        "owner": "fulfillment on-call",
+        "symptom": "requests queueing for a database connection with zero idle connections",
+        "why_it_might_be_wrong": (
+            "A slow query or lock contention would also hold connections open — if query "
+            "latency rose independently, the smaller pool only exposed it, and restoring the "
+            "pool size will mask rather than fix the problem."
+        ),
+        "user_impact": (
+            "Order placement on {service} is timing out for a large share of requests; "
+            "customers see a spinner then an error at checkout and orders are not created."
+        ),
+        "steps": [
+            "Restore the DB pool max size to 20 (revert or hotfix the pool config).",
+            "Check pg_stat_activity for long-running queries or lock waits holding connections.",
+            "Confirm idle connections recover and order p95 returns to baseline.",
+        ],
+        "mechanism": (
+            "The pool max was cut from 20 to 5 to reduce idle RDS connections, but peak "
+            "concurrency on {service} needs ~12 connections, so requests queued until they timed out."
+        ),
+        "resolution": "Hotfixed the pool max back to 20; queued requests drained within minutes.",
+        "action_items": [
+            "Load-test connection pool changes against peak concurrency before deploy.",
+            "Alert on pool wait time, not just idle-connection count.",
+            "Use RDS Proxy for idle-connection savings instead of shrinking app pools.",
+        ],
+        "prevention": "Pool sizing changes require a capacity estimate from production peak metrics.",
+    },
+    "HighLatencyP95": {
+        "default_commit": "12dfe08a94bc",
+        "owner": "discovery on-call",
+        "symptom": "slow query parsing on /api/search after synonym expansion",
+        "why_it_might_be_wrong": (
+            "Index growth or a cold cache after the base-image rollout could also raise p95 — "
+            "if latency was climbing before the deploy, disabling synonyms only buys headroom."
+        ),
+        "user_impact": (
+            "Search on {service} is 3x slower at p95 (~2.4s); users see laggy results and "
+            "search-driven conversions drop."
+        ),
+        "steps": [
+            "Disable synonym expansion via feature flag.",
+            "Compare query parse time and index latency before and after the flag flip.",
+            "Verify p95 returns under 800ms for 15 consecutive minutes.",
+        ],
+        "mechanism": (
+            "Synonym expansion multiplied each query into many sub-clauses, pushing parse and "
+            "scoring time on {service} well past the latency budget."
+        ),
+        "resolution": "Disabled synonym expansion behind its feature flag; p95 recovered.",
+        "action_items": [
+            "Cap synonym fan-out per query term.",
+            "Add a latency regression check to the search load-test suite.",
+            "Roll out query-parser changes behind a percentage flag.",
+        ],
+        "prevention": "Query-parser changes ship behind a gradual-rollout flag with a p95 guardrail.",
+    },
+    "HighMemoryUsage": {
+        "default_commit": "77c3ab6f21e9",
+        "owner": "discovery on-call",
+        "symptom": "steadily climbing memory from an unbounded in-process embedding cache",
+        "why_it_might_be_wrong": (
+            "The batch size increase also raises peak memory — if usage spikes per batch "
+            "rather than growing steadily, the cache is not the main driver."
+        ),
+        "user_impact": (
+            "{service} pods are approaching their memory limit; OOM restarts will drop "
+            "in-flight requests and users will see generic fallback recommendations."
+        ),
+        "steps": [
+            "Roll back the in-process embedding cache or cap its size.",
+            "Rolling-restart pods to reclaim memory while the fix deploys.",
+            "Verify memory plateaus below 70% of limit over the next hour.",
+        ],
+        "mechanism": (
+            "The new in-process cache of user embeddings had no size bound or eviction, so "
+            "memory on {service} grew with every unique user served."
+        ),
+        "resolution": "Replaced the unbounded cache with an LRU capped at 50k entries.",
+        "action_items": [
+            "Require size bounds and eviction on all in-process caches.",
+            "Alert on memory growth rate, not just absolute usage.",
+            "Add a soak test that runs for an hour at production traffic.",
+        ],
+        "prevention": "New caches must document max size and eviction policy in the PR.",
+    },
+}
 
-*Status:* Investigating | *Started:* 14:02 UTC | *Owner:* payments on-call
 
-*What we know:* Error rate on {service} is at 12.4% (threshold 2%), driven by payment \
-authorization timeouts on POST /api/checkout/confirm.
+def _hhmm(iso: str | None) -> str:
+    return iso[11:16] if iso and len(iso) >= 16 else "--:--"
 
-*Likely cause (confidence 72%):* Commit `9f2c41ab7e03` (13:12 UTC) cut the payment gateway \
-timeout to 2s below upstream p50 and added no-backoff retries — a retry storm is amplifying load.
 
-*Impact:* ~19 failed orders/min. *Next step:* rolling back to previous release.
-"""
+def _render_slack_brief(scenario: dict[str, Any], service: str, payload: dict[str, Any]) -> str:
+    incident = payload.get("incident") or {}
+    analysis = payload.get("analysis") or {}
+    alertname = incident.get("alertname") or "HighErrorRate"
+    confidence = analysis.get("confidence")
+    conf = f"{round(confidence * 100)}%" if isinstance(confidence, (int, float)) else "72%"
+    steps = analysis.get("recommended_runbook_steps") or scenario["steps"]
+    title = incident.get("title") or f"{alertname} on {service}"
+    return (
+        f":rotating_light: *[CRITICAL] {alertname} — {service}*\n\n"
+        f"*Status:* Investigating | *Started:* {_hhmm(incident.get('started_at'))} UTC | "
+        f"*Owner:* {scenario['owner']}\n\n"
+        f"*What we know:* {title}, driven by {scenario['symptom']}.\n\n"
+        f"*Likely cause (confidence {conf}):* "
+        f"{analysis.get('root_cause') or 'Commit ' + scenario['default_commit'] + ' under investigation.'}\n\n"
+        f"*Impact:* {analysis.get('user_impact') or scenario['user_impact'].format(service=service)} "
+        f"*Next step:* {steps[0]}\n"
+    )
 
-_POSTMORTEM_TEMPLATE = """\
-# Postmortem: HighErrorRate on {service}
 
-## Summary
-Between 13:35 and 14:47 UTC, {service} returned 5xx errors on up to 12.4% of checkout \
-confirmations after a deploy tightened the payment gateway timeout below the upstream's \
-actual latency and added retries without backoff.
-
-## Timeline (UTC)
-- 13:12 — Release 2026-07-07.2 deployed (commit 9f2c41ab7e03)
-- 13:35 — Error rate begins climbing past 2%
-- 14:02 — HighErrorRate alert fires; incident opened
-- 14:31 — Rollback initiated
-- 14:47 — Error rate back under 1%; incident resolved
-
-## Root Cause
-The 2s deadline sat below the gateway's ~2.1s p50, so most authorization calls timed out; \
-3-attempt retries without backoff tripled request volume and triggered upstream throttling.
-
-## Impact
-~19 failed orders/min for 72 minutes; affected users saw payment errors at confirmation.
-
-## Resolution
-Rolled back to the prior release, restoring the 5s timeout and removing the retry wrapper.
-
-## Action Items
-1. Add a canary stage gating deploys on checkout error rate.
-2. Require backoff + jitter on all retry wrappers (lint rule).
-3. Alert when a client deadline is configured below upstream p95.
-
-## Prevention
-Timeout changes must reference measured upstream latency percentiles in the PR description.
-"""
+def _render_postmortem(scenario: dict[str, Any], service: str, payload: dict[str, Any]) -> str:
+    incident = payload.get("incident") or {}
+    analysis = payload.get("analysis") or {}
+    alertname = incident.get("alertname") or "HighErrorRate"
+    timeline = payload.get("timeline") or [
+        {"at": incident.get("started_at"), "event": "alert fired, incident opened"},
+        {"at": incident.get("resolved_at"), "event": "incident resolved"},
+    ]
+    # Replayed scenarios receive webhooks at wall-clock time; keep the timeline to
+    # events inside the incident window so it reads in order.
+    start, end = incident.get("started_at"), incident.get("resolved_at")
+    if start and end:
+        timeline = [e for e in timeline if start <= (e.get("at") or "") <= end]
+    timeline_md = "\n".join(f"- {_hhmm(e.get('at'))} — {e.get('event')}" for e in timeline)
+    actions = "\n".join(f"{i}. {a}" for i, a in enumerate(scenario["action_items"], 1))
+    root_cause = analysis.get("root_cause") or f"Commit {scenario['default_commit']}."
+    return (
+        f"# Postmortem: {alertname} on {service}\n\n"
+        f"## Summary\n{incident.get('title') or alertname + ' on ' + service}. "
+        f"{incident.get('description') or ''}\n\n"
+        f"## Timeline (UTC)\n{timeline_md}\n\n"
+        f"## Root Cause\n{root_cause} {scenario['mechanism'].format(service=service)}\n\n"
+        f"## Impact\n{analysis.get('user_impact') or scenario['user_impact'].format(service=service)}\n\n"
+        f"## Resolution\n{scenario['resolution']}\n\n"
+        f"## Action Items\n{actions}\n\n"
+        f"## Prevention\n{scenario['prevention']}\n"
+    )
 
 
 # --------------------------------------------------------------------------- #
