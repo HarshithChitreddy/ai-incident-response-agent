@@ -266,7 +266,7 @@ smoke test after the backend tests, frontend tests and frontend build.
 
 ```
 backend/app/
-  api/        login, alerts webhook + incident/analysis/trace/slack/postmortem endpoints
+  api/        login, alerts webhook, public demo + incident/analysis/trace/slack/postmortem endpoints
   agents/     LangGraph triage graph, runner, per-step tracer
   tools/      7 agent tools + registry + Slack/postmortem generation
   rag/        ChromaDB runbook index (persisted, fingerprint-guarded)
@@ -274,10 +274,12 @@ backend/app/
   services/   LLM seam (mock/real), Slack service, incident ingestion
   models/     SQLAlchemy: incidents, events, runs, trace steps, slack messages
 backend/tests/  146 pytest tests
-frontend/tests/ 24 Vitest tests
+frontend/tests/ 47 Vitest tests
 frontend/       React dashboard (Vite, nginx + /api proxy in docker)
 data/           synthetic alerts/logs/metrics/commits, runbooks, eval set
-scripts/        send_alert.py — webhook simulator; smoke_test.py — live stack smoke test
+deploy/         Cloud Run setup for the public demo, and its daily usage check
+scripts/        send_alert.py — webhook simulator; smoke_test.py — live stack smoke test;
+                export_demo.py — saves the demo's starting incidents
 ```
 
 ## Resume bullets
@@ -292,3 +294,6 @@ scripts/        send_alert.py — webhook simulator; smoke_test.py — live stac
 > - Designed a mock-LLM seam replicating Claude's wire format, enabling token-free
 >   end-to-end testing of the full agent loop (146 pytest tests), with per-step agent
 >   traces persisted to PostgreSQL and rendered in a React ops dashboard.
+> - Deployed a public live demo on Google Cloud Run (nginx, API and PostgreSQL in one
+>   scale-to-zero service) with per-visitor and daily limits on AI runs, automatic data
+>   cleanup, and a usage check that closes the demo when activity looks unusual.
