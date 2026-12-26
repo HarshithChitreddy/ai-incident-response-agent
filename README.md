@@ -15,7 +15,7 @@ scikit-learn · PostgreSQL · React · Docker
 
 | Metric | Result |
 |---|---|
-| **Agent root-cause accuracy, real LLM** (Gemini 3.5 Flash Lite, 12 incidents × 3 runs) | **97%** (11, 12 and 12 of 12) |
+| **Agent root-cause accuracy, real LLM** (Gemini 3.5 Flash Lite, 12 incidents × 3 runs) | **94%** (11, 12 and 11 of 12) |
 | Commit-ranking heuristic alone, no LLM (same 12 incidents) | 83.3% (10/12) |
 | **ML severity model accuracy** (held-out test set, n=375) | **86.9%** |
 | **ML severity model macro-F1** | **0.854** |
@@ -24,8 +24,8 @@ The eval set (`data/eval_incidents.json`) contains 12 synthetic incidents, each 
 self-contained evidence world with one known bad commit, one decoy, and shared benign
 commits — including two deliberately adversarial cases (a culprit with an
 innocent-looking commit message, and a 30-hour-old slow-burn change) that the ranker
-misses by design. The LLM gets both right in most runs by reading the diffs and logs. It
-scores only if it names the culprit as *the* root-cause commit, and commit ids are hashed
+misses by design. By reading the diffs and logs, the LLM solved the first in every run and
+the second in one of three. It scores only if it names the culprit as *the* root-cause commit, and commit ids are hashed
 so they give nothing away. This is a small synthetic set, so treat the score as a
 regression check rather than a production estimate.
 
@@ -140,10 +140,11 @@ curl localhost:8000/api/v1/incidents/<id>/postmortem     # markdown postmortem
 
 ## Dashboard
 
-<!-- screenshots: capture at http://localhost:3000 after firing an alert -->
-| Incident list | Incident detail |
-|---|---|
-| ![incident list](docs/screenshots/incident-list.png) | ![incident detail](docs/screenshots/incident-detail.png) |
+![Incident list with open and resolved incidents](docs/screenshots/incident-list.png)
+
+![Incident detail: AI analysis, matched runbook, agent trace and Slack brief](docs/screenshots/incident-detail.png)
+
+*Sample incidents analyzed by Gemini 3.5 Flash Lite.*
 
 Incident detail shows the AI analysis (confidence bar, competing candidates, "why this
 might be wrong"), the retrieved runbook with matched sections, the agent's reasoning
@@ -199,7 +200,7 @@ scripts/        send_alert.py — webhook simulator; smoke_test.py — live stac
 
 > - Built an autonomous incident-response agent (FastAPI, LangGraph, Claude/Gemini) that
 >   triages production alerts by collecting evidence across commits, logs, metrics, and
->   runbooks, identifying the culprit commit in **97% of runs** (35/36 with Gemini, vs. 83%
+>   runbooks, identifying the culprit commit in **94% of runs** (34/36 with Gemini, vs. 83%
 >   for a heuristic baseline) on a 12-incident synthetic eval set.
 > - Implemented RAG runbook retrieval with ChromaDB and locally-run MiniLM embeddings
 >   with per-section markdown chunking, plus a trained scikit-learn severity classifier
