@@ -2,6 +2,7 @@
 
 import base64
 import hashlib
+import re
 import secrets
 from collections.abc import AsyncIterator
 from urllib.parse import urlencode
@@ -13,6 +14,26 @@ from app.config import Settings
 AUTHORIZE_URL = "https://accounts.google.com/o/oauth2/v2/auth"
 TOKEN_URL = "https://oauth2.googleapis.com/token"
 USERINFO_URL = "https://openidconnect.googleapis.com/v1/userinfo"
+
+
+# The dashboard's own pages. Anything else could send someone to another site after sign-in
+_PAGE = re.compile(r"/(incidents/[\w-]{1,64})?(\?[\w=&%.+~-]{0,300})?", re.ASCII)
+
+
+def safe_page(path: str) -> str:
+    return path if _PAGE.fullmatch(path) else "/"
+
+
+def pack_page(path: str) -> str:
+    """Cookie-safe form of the page to return to."""
+    return base64.urlsafe_b64encode(safe_page(path).encode()).decode().rstrip("=")
+
+
+def unpack_page(packed: str) -> str:
+    try:
+        return safe_page(base64.urlsafe_b64decode(packed + "=" * (-len(packed) % 4)).decode())
+    except ValueError:
+        return "/"
 
 
 async def google_http() -> AsyncIterator[httpx.AsyncClient]:

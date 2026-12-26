@@ -213,7 +213,7 @@ and in light and dark mode.
 cd backend
 python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements-dev.txt
-pytest            # 120 tests: webhook, tools, agent flow, RAG relevance, ML, Slack
+pytest            # 133 tests: webhook, tools, agent flow, RAG relevance, ML, Slack
 ```
 
 Tests run on in-memory SQLite with mock LLM forced on — no infra, no tokens. RAG tests
@@ -224,7 +224,7 @@ The dashboard has its own tests, for failure states, focus, polling and the char
 ```bash
 cd frontend
 npm ci
-npm test          # 42 tests
+npm test          # 44 tests
 ```
 
 ### End-to-end smoke test
@@ -254,7 +254,7 @@ backend/app/
   ml/         severity model training/inference + 12-case agent eval harness
   services/   LLM seam (mock/real), Slack service, incident ingestion
   models/     SQLAlchemy: incidents, events, runs, trace steps, slack messages
-backend/tests/  120 pytest tests
+backend/tests/  133 pytest tests
 frontend/tests/ 24 Vitest tests
 frontend/       React dashboard (Vite, nginx + /api proxy in docker)
 data/           synthetic alerts/logs/metrics/commits, runbooks, eval set
@@ -271,5 +271,5 @@ scripts/        send_alert.py — webhook simulator; smoke_test.py — live stac
 >   with per-section markdown chunking, plus a trained scikit-learn severity classifier
 >   (**86.9% accuracy / 0.85 macro-F1**) served behind a heuristic-fallback interface.
 > - Designed a mock-LLM seam replicating Claude's wire format, enabling token-free
->   end-to-end testing of the full agent loop (120 pytest tests), with per-step agent
+>   end-to-end testing of the full agent loop (133 pytest tests), with per-step agent
 >   traces persisted to PostgreSQL and rendered in a React ops dashboard.

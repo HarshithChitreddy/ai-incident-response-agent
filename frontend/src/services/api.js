@@ -22,7 +22,7 @@ async function get(path) {
 }
 
 export const LIST_LIMIT = 200; // the most the API returns at once
-export const GOOGLE_LOGIN_URL = `${BASE}/auth/google/login`;
+export const googleLoginUrl = (page) => `${BASE}/auth/google/login?next=${encodeURIComponent(page)}`;
 
 export const api = {
   session: () => get("/auth/session"),

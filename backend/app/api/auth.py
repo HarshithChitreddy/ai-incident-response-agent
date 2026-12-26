@@ -80,7 +80,10 @@ async def login(
 
 
 @router.get("/google/login")
-async def google_login(settings: Settings = Depends(get_settings)) -> RedirectResponse:
+async def google_login(
+    next: str = "/", settings: Settings = Depends(get_settings)
+) -> RedirectResponse:
+    """`next` is the dashboard page to come back to after signing in."""
     if not settings.google_enabled:
         raise HTTPException(status_code=404, detail="Google sign-in is not set up")
     state, verifier = google_auth.new_attempt()
@@ -88,7 +91,7 @@ async def google_login(settings: Settings = Depends(get_settings)) -> RedirectRe
     # Lax, not Strict: the browser must send this back when Google redirects here
     response.set_cookie(
         GOOGLE_COOKIE,
-        f"{state}.{verifier}",
+        f"{state}.{verifier}.{google_auth.pack_page(next)}",
         max_age=600,
         path=GOOGLE_COOKIE_PATH,
         httponly=True,
@@ -110,12 +113,18 @@ async def google_callback(
     if not settings.google_enabled:
         raise HTTPException(status_code=404, detail="Google sign-in is not set up")
 
+    expected_state, verifier, packed_page = (
+        request.cookies.get(GOOGLE_COOKIE, "").split(".") + ["", "", ""]
+    )[:3]
+    page = google_auth.unpack_page(packed_page)
+
     def finish(login_error: str = "") -> RedirectResponse:
-        response = RedirectResponse(f"/?login_error={login_error}" if login_error else "/", 303)
+        joiner = "&" if "?" in page else "?"
+        url = f"{page}{joiner}login_error={login_error}" if login_error else page
+        response = RedirectResponse(url, 303)
         response.delete_cookie(GOOGLE_COOKIE, path=GOOGLE_COOKIE_PATH)
         return response
 
-    expected_state, _, verifier = request.cookies.get(GOOGLE_COOKIE, "").partition(".")
     if not expected_state or not secrets_match(state, expected_state):
         return finish("expired")
     if error or not code:
