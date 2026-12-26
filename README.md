@@ -109,7 +109,15 @@ token-free. For real analysis, set `MOCK_LLM=false` in `.env` and pick a provide
 |---|---|
 | Claude (default) | `ANTHROPIC_API_KEY` |
 | Gemini via AI Studio | `LLM_PROVIDER=gemini`, `GEMINI_API_KEY` |
-| Gemini via Google Cloud | `LLM_PROVIDER=gemini`, `GOOGLE_CLOUD_PROJECT`, after `gcloud auth login --update-adc`; run the backend outside Docker, since the containers don't mount those credentials |
+| Gemini via Google Cloud | `LLM_PROVIDER=gemini`, `GOOGLE_CLOUD_PROJECT`, after `gcloud auth login --update-adc` |
+
+`docker compose up --build` picks these up from `.env`. Gemini via Google Cloud also needs your
+sign-in shared with the container, so it has its own compose file, which turns on real
+analysis and needs only `GOOGLE_CLOUD_PROJECT` in `.env`:
+
+```bash
+docker compose -f docker-compose.yml -f docker-compose.gcloud.yml up --build
+```
 
 Runbook retrieval is real RAG even in mock mode: ChromaDB persisted locally with ONNX
 MiniLM embeddings (no API key), markdown-section chunking, keyword fallback.
