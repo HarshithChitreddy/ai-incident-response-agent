@@ -1,0 +1,16 @@
+# Runs triage on real Gemini through Google Cloud (billed to GOOGLE_CLOUD_PROJECT).
+# Sign in first with `gcloud auth login --update-adc`, then:
+#   docker compose -f docker-compose.yml -f docker-compose.gcloud.yml up --build
+services:
+  backend:
+    environment:
+      MOCK_LLM: "false"
+      LLM_PROVIDER: gemini
+      GOOGLE_CLOUD_PROJECT: ${GOOGLE_CLOUD_PROJECT:?set GOOGLE_CLOUD_PROJECT in .env}
+      GOOGLE_APPLICATION_CREDENTIALS: /run/secrets/gcloud_adc
+    secrets:
+      - gcloud_adc
+
+secrets:
+  gcloud_adc:
+    file: ${GCLOUD_ADC_FILE:-${HOME}/.config/gcloud/application_default_credentials.json}
