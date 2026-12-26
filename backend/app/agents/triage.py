@@ -36,6 +36,7 @@ as a hypothesis to verify, not a conclusion.
 
 When you have enough evidence, respond with ONLY a JSON object (no prose, no code
 fences) with these keys:
+- root_cause_commit: string — sha of the commit you blame, or "" if no commit is to blame
 - root_cause: string — most likely root cause and the evidence behind it
 - why_it_might_be_wrong: string — the strongest argument against your own conclusion
 - competing_candidates: array of {commit, reason, likelihood} — other plausible causes

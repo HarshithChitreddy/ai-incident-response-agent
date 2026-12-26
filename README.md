@@ -8,15 +8,15 @@ why it might be wrong**, posts a Slack incident brief, and writes the postmortem
 the incident resolves. Every step of the agent's reasoning is persisted as an
 inspectable trace.
 
-**Stack:** FastAPI · LangGraph · Anthropic Claude · ChromaDB + LangChain (RAG) ·
+**Stack:** FastAPI · LangGraph · Anthropic Claude or Google Gemini · ChromaDB + LangChain (RAG) ·
 scikit-learn · PostgreSQL · React · Docker
 
 ## Evaluation results
 
 | Metric | Result |
 |---|---|
-| **Root-cause attribution, top-1 accuracy** (12-case eval set with planted culprit commits) | **83.3%** (10/12) |
-| **Root-cause candidate recall** (culprit appears in the agent's candidate list) | **100%** (12/12) |
+| **Agent root-cause accuracy, real LLM** (Gemini 3.5 Flash Lite, 12 incidents × 3 runs) | **97%** (11, 12 and 12 of 12) |
+| Commit-ranking heuristic alone, no LLM (same 12 incidents) | 83.3% (10/12) |
 | **ML severity model accuracy** (held-out test set, n=375) | **86.9%** |
 | **ML severity model macro-F1** | **0.854** |
 
@@ -24,10 +24,16 @@ The eval set (`data/eval_incidents.json`) contains 12 synthetic incidents, each 
 self-contained evidence world with one known bad commit, one decoy, and shared benign
 commits — including two deliberately adversarial cases (a culprit with an
 innocent-looking commit message, and a 30-hour-old slow-burn change) that the ranker
-misses by design. Reproduce with:
+misses by design. The LLM gets both right in most runs by reading the diffs and logs. It
+scores only if it names the culprit as *the* root-cause commit, and commit ids are hashed
+so they give nothing away. This is a small synthetic set, so treat the score as a
+regression check rather than a production estimate.
 
 ```bash
-cd backend && python -m app.ml.train && python -m app.ml.eval_agent
+cd backend && python -m app.ml.train && python -m app.ml.eval_agent   # mock LLM, free
+
+# real LLM: about $0.06 per run on Gemini 3.5 Flash Lite
+MOCK_LLM=false LLM_PROVIDER=gemini GOOGLE_CLOUD_PROJECT=<project> python -m app.ml.eval_agent
 ```
 
 ## Architecture
@@ -94,10 +100,16 @@ Scenarios: `high_error_rate`, `db_connection_pool`, `high_latency`, `memory_leak
 
 ### Mock mode (default: no API costs)
 
-`MOCK_LLM=true` (the default everywhere) swaps the Claude client for a deterministic
+`MOCK_LLM=true` (the default everywhere) swaps the real LLM client for a deterministic
 mock that drives the full tool-calling loop, grounds its verdict in the commit-ranking
 tool output, and produces realistic briefs and postmortems — the entire system runs
-token-free. Set `MOCK_LLM=false` + `ANTHROPIC_API_KEY` in `.env` for real analysis.
+token-free. For real analysis, set `MOCK_LLM=false` in `.env` and pick a provider:
+
+| Provider | Settings |
+|---|---|
+| Claude (default) | `ANTHROPIC_API_KEY` |
+| Gemini via AI Studio | `LLM_PROVIDER=gemini`, `GEMINI_API_KEY` |
+| Gemini via Google Cloud | `LLM_PROVIDER=gemini`, `GOOGLE_CLOUD_PROJECT`, after `gcloud auth login --update-adc`; run the backend outside Docker, since the containers don't mount those credentials |
 
 Runbook retrieval is real RAG even in mock mode: ChromaDB persisted locally with ONNX
 MiniLM embeddings (no API key), markdown-section chunking, keyword fallback.
@@ -144,7 +156,7 @@ Block Kit, and the postmortem.
 cd backend
 python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements-dev.txt
-pytest            # 66 tests: webhook, tools, agent flow, RAG relevance, ML, Slack
+pytest            # 72 tests: webhook, tools, agent flow, RAG relevance, ML, Slack
 ```
 
 Tests run on in-memory SQLite with mock LLM forced on — no infra, no tokens. RAG tests
@@ -177,7 +189,7 @@ backend/app/
   ml/         severity model training/inference + 12-case agent eval harness
   services/   LLM seam (mock/real), Slack service, incident ingestion
   models/     SQLAlchemy: incidents, events, runs, trace steps, slack messages
-backend/tests/  66 pytest tests
+backend/tests/  72 pytest tests
 frontend/       React dashboard (Vite, nginx + /api proxy in docker)
 data/           synthetic alerts/logs/metrics/commits, runbooks, eval set
 scripts/        send_alert.py — webhook simulator; smoke_test.py — live stack smoke test
@@ -185,13 +197,13 @@ scripts/        send_alert.py — webhook simulator; smoke_test.py — live stac
 
 ## Resume bullets
 
-> - Built an autonomous incident-response agent (FastAPI, LangGraph, Claude) that
+> - Built an autonomous incident-response agent (FastAPI, LangGraph, Claude/Gemini) that
 >   triages production alerts by collecting evidence across commits, logs, metrics, and
->   runbooks, achieving **83% top-1 / 100% top-3 root-cause attribution** on a
->   12-incident eval set with planted culprit commits.
+>   runbooks, identifying the culprit commit in **97% of runs** (35/36 with Gemini, vs. 83%
+>   for a heuristic baseline) on a 12-incident synthetic eval set.
 > - Implemented RAG runbook retrieval with ChromaDB and locally-run MiniLM embeddings
 >   with per-section markdown chunking, plus a trained scikit-learn severity classifier
 >   (**86.9% accuracy / 0.85 macro-F1**) served behind a heuristic-fallback interface.
 > - Designed a mock-LLM seam replicating Claude's wire format, enabling token-free
->   end-to-end testing of the full agent loop (66 pytest tests), with per-step agent
+>   end-to-end testing of the full agent loop (72 pytest tests), with per-step agent
 >   traces persisted to PostgreSQL and rendered in a React ops dashboard.

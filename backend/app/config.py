@@ -1,5 +1,6 @@
 from functools import lru_cache
 from pathlib import Path
+from typing import Literal
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
@@ -18,8 +19,15 @@ class Settings(BaseSettings):
     database_url: str = "postgresql+asyncpg://incident:incident@localhost:5432/incident_response"
 
     # LLM (used from Phase 2 onward)
+    llm_provider: Literal["anthropic", "gemini"] = "anthropic"
     anthropic_api_key: str = ""
     anthropic_model: str = "claude-opus-4-8"
+    # Gemini: a project selects Google Cloud (application-default credentials);
+    # otherwise the API key selects AI Studio.
+    gemini_model: str = "gemini-3.5-flash-lite"
+    gemini_api_key: str = ""
+    google_cloud_project: str = ""
+    google_cloud_location: str = "global"
     # Safe-by-default: real API calls happen only with an explicit MOCK_LLM=false
     mock_llm: bool = True
 

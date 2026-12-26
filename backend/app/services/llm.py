@@ -1,9 +1,10 @@
-"""LLM client seam: one interface, two implementations.
+"""LLM client seam: one interface, three implementations.
 
 - AnthropicLLMClient: real calls to the Claude Messages API.
+- GeminiLLMClient (services/gemini.py): real calls to Gemini, LLM_PROVIDER=gemini.
 - MockLLMClient: deterministic, token-free stand-in (MOCK_LLM=true, the default).
 
-Both return `LLMResponse` carrying raw wire-format content blocks. The agent loop
+All return `LLMResponse` carrying Anthropic wire-format content blocks. The agent loop
 appends `response.as_assistant_message()` verbatim, which keeps thinking blocks
 intact for replay on the real API and makes the mock indistinguishable in shape.
 
@@ -279,6 +280,7 @@ class MockLLMClient:
         runner_up = shas[1] if len(shas) > 1 else "4b8e19d3c5f7"
 
         analysis = {
+            "root_cause_commit": top_sha,
             "root_cause": (
                 f"Commit {top_sha} is the most likely cause: it deployed shortly before the "
                 f"regression on {service} began, touches the failing code path, and carries "
@@ -532,4 +534,8 @@ def get_llm_client(settings: Settings | None = None) -> LLMClient:
     settings = settings or get_settings()
     if settings.mock_llm:
         return MockLLMClient(model=f"mock/{settings.anthropic_model}")
+    if settings.llm_provider == "gemini":
+        from app.services.gemini import GeminiLLMClient
+
+        return GeminiLLMClient(settings)
     return AnthropicLLMClient(settings)
