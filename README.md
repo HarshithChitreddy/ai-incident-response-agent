@@ -206,9 +206,9 @@ curl localhost:8000/api/v1/incidents/<id>/postmortem     # markdown postmortem
 
 ## Dashboard
 
-![Incident list with open and resolved incidents](docs/screenshots/incident-list.png)
+![Incident list in dark mode, with open and resolved incidents](docs/screenshots/incident-list.png)
 
-![Incident detail: AI analysis, matched runbook, agent trace and Slack brief](docs/screenshots/incident-detail.png)
+![Incident detail in dark mode: likely cause, next steps and the metrics around the change](docs/screenshots/incident-detail.png)
 
 *Sample incidents analyzed by Gemini 3.5 Flash Lite.*
 
