@@ -377,7 +377,8 @@
       "severity": "critical",
       "started_at": "2026-07-04T09:50:00Z",
       "title": "checkout-service order total errors at 6.2%",
-      "description": "Totals validation rejecting orders since morning. Designed heuristic miss: the culprit message carries no risky keywords while the decoy does.",
+      "description": "Totals validation rejecting orders since morning.",
+      "note": "Designed heuristic miss: the culprit message carries no risky keywords while the decoy does.",
       "expected_commit": "c0ffee000011",
       "case_commits": [
         {
@@ -410,7 +411,8 @@
       "severity": "warning",
       "started_at": "2026-07-05T18:30:00Z",
       "title": "orders-service p95 latency creeping to 2600ms",
-      "description": "Gradual slowdown over the day; no deploy in the last 12 hours. Designed heuristic miss: the culprit is a 30-hour-old slow-burn change; the decoy is recent and keyword-heavy.",
+      "description": "Gradual slowdown over the day; no deploy in the last 12 hours.",
+      "note": "Designed heuristic miss: the culprit is a 30-hour-old slow-burn change; the decoy is recent and keyword-heavy.",
       "expected_commit": "c0ffee000012",
       "case_commits": [
         {

@@ -12,14 +12,17 @@ then scores two levels:
   measures the evidence pipeline; with MOCK_LLM=false it measures real
   end-to-end reasoning — that's the headline number.
 
-The report is written to MODEL_DIR/agent_eval.json.
+The report is written to MODEL_DIR/agent_eval.json (mock) or
+MODEL_DIR/agent_eval_<model>.json (real).
 """
 
 import argparse
 import asyncio
 import csv
+import hashlib
 import io
 import json
+import re
 import tempfile
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -52,9 +55,15 @@ def _iso(dt: datetime) -> str:
     return dt.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
+def _neutral_sha(sha: str) -> str:
+    """The eval file uses readable shas (c0ffee… culprit, dec0de… decoy). Hash them so
+    the agent can't tell culprits from decoys by their ids."""
+    return hashlib.sha256(sha.encode()).hexdigest()[:12]
+
+
 def _commit_entry(spec: dict, service: str, started: datetime) -> dict:
     return {
-        "sha": spec["sha"],
+        "sha": _neutral_sha(spec["sha"]),
         "service": service,
         "author": spec.get("author", "dev"),
         "timestamp": _iso(started - timedelta(hours=spec["hours_before"])),
@@ -176,7 +185,7 @@ async def run_eval(
                 model_dir=settings.model_dir,
                 mock_llm=settings.mock_llm,
             )
-            expected = case["expected_commit"]
+            expected = _neutral_sha(case["expected_commit"])
 
             async with factory() as db:
                 incident = Incident(
@@ -233,12 +242,12 @@ async def run_eval(
                     )
                 analysis = run.result if run is not None and run.status == "completed" else {}
                 candidates = analysis.get("competing_candidates") or []
-                agent_top = str(candidates[0].get("commit", "")) if candidates else ""
+                agent_top = _blamed_commit(analysis, candidates)
                 row |= {
                     "run_status": run.status if run is not None else "missing",
                     "agent_top": agent_top,
-                    "agent_correct": expected in agent_top
-                    or expected in str(analysis.get("root_cause", "")),
+                    "run_error": run.error if run is not None else None,
+                    "agent_correct": _same_commit(agent_top, expected),
                     "agent_recall": expected in json.dumps(analysis),
                 }
 
@@ -256,10 +265,25 @@ async def run_eval(
     }
     if use_agent:
         report["agent"] = _summary(results, "agent_correct", total)
+        # Infrastructure failures score as misses, so surface them: a report with any isn't a fair score
+        report["agent"]["failed_runs"] = sum(r["run_status"] != "completed" for r in results)
         report["agent"]["candidate_recall"] = round(
             sum(r.get("agent_recall", False) for r in results) / total, 3
         )
     return report
+
+
+def _blamed_commit(analysis: dict, candidates: list) -> str:
+    """The one commit the agent commits to. Mentioning the culprit elsewhere in the
+    prose doesn't count: it may be there only to be ruled out."""
+    if "root_cause_commit" in analysis:
+        return str(analysis["root_cause_commit"] or "").strip()
+    return str(candidates[0].get("commit", "")) if candidates else ""
+
+
+def _same_commit(answer: str, expected: str) -> bool:
+    """Accept an abbreviated sha, as git does (7+ characters)."""
+    return len(answer) >= 7 and (expected.startswith(answer) or answer.startswith(expected))
 
 
 def _summary(results: list[dict], key: str, total: int) -> dict:
@@ -288,16 +312,23 @@ def main() -> None:
         if "agent" in report:
             line += f"{row.get('agent_top', ''):<15}{'Y' if row.get('agent_correct') else '.':<4}"
         print(line)
+        if row.get("run_error"):
+            print(f"         run failed: {row['run_error']}")
     print(f"\nranker top-1 accuracy: {report['ranker']['top1_accuracy']} ({report['ranker']['correct']}/{report['ranker']['total']})")
     if "agent" in report:
         mode = " [MOCK LLM — evidence-pipeline score; run with MOCK_LLM=false for the real number]" if get_settings().mock_llm else ""
         print(f"agent  top-1 accuracy: {report['agent']['top1_accuracy']} ({report['agent']['correct']}/{report['agent']['total']}){mode}")
         print(f"agent  candidate recall: {report['agent']['candidate_recall']}")
+        if report["agent"]["failed_runs"]:
+            print(f"WARNING: {report['agent']['failed_runs']} run(s) failed and count as misses")
 
     out = Path(get_settings().model_dir)
     out.mkdir(parents=True, exist_ok=True)
-    (out / "agent_eval.json").write_text(json.dumps(report, indent=2))
-    print(f"\nreport saved to {out / 'agent_eval.json'}")
+    # Real-model reports get their own file so they never overwrite the mock baseline
+    model_slug = re.sub(r"[^A-Za-z0-9.-]+", "-", report["llm"])
+    name = "agent_eval.json" if get_settings().mock_llm else f"agent_eval_{model_slug}.json"
+    (out / name).write_text(json.dumps(report, indent=2))
+    print(f"\nreport saved to {out / name}")
 
 
 if __name__ == "__main__":
