@@ -125,26 +125,44 @@ MiniLM embeddings (no API key), markdown-section chunking, keyword fallback.
 ### Login and alert secret
 
 The demo starts open, but Docker only listens on your own computer. To require a dashboard
-login and a secret on incoming alerts, set both of these in `.env` and restart:
+login and a secret on incoming alerts, set these in `.env` and restart:
 
 ```bash
+DASHBOARD_USERNAME=admin
 DASHBOARD_PASSWORD=choose-a-long-password
 WEBHOOK_SECRET=paste-the-output-of-openssl-rand-hex-32
 ```
 
-- The dashboard asks for the password and keeps you signed in for 12 hours.
+- The dashboard asks for the username and password and keeps you signed in for 12 hours.
 - Alerts need an `Authorization: Bearer <WEBHOOK_SECRET>` header. `send_alert.py` reads it
   from `.env`; in Alertmanager, set it under `http_config.authorization.credentials`.
-- Setting only one of the two stops the backend from starting.
+- Setting only one of the password and the secret stops the backend from starting.
 
-Before putting it online, serve it over HTTPS and set `SESSION_COOKIE_SECURE=true`. There is one
-shared password, not separate user accounts.
+**Google sign-in (optional, free).** Adds a "Sign in with Google" button next to the password.
+
+1. In the [Google Cloud console](https://console.cloud.google.com/auth/clients), set up the
+   consent screen (audience: External) and add yourself as a test user.
+2. Create a client of type **Web application** with this authorized redirect URI:
+   `http://localhost:3000/api/v1/auth/google/callback`
+3. Add to `.env`, next to the settings above:
+
+```bash
+GOOGLE_CLIENT_ID=...
+GOOGLE_CLIENT_SECRET=...
+GOOGLE_ALLOWED_EMAILS=you@example.com,teammate@example.com
+```
+
+Only the listed emails get in. Removing one ends that person's session.
+
+Before putting it online, serve it over HTTPS, set `SESSION_COOKIE_SECURE=true` and set
+`PUBLIC_URL` to its address (and add that address's redirect URI in Google). Everyone who gets in
+has the same access; there are no roles.
 
 ## Example API requests
 
 With the login on, add `-H "Authorization: Bearer $WEBHOOK_SECRET"` to the alert request. For
 the others, sign in once with `curl -c cookies.txt localhost:8000/api/v1/auth/login -H
-'content-type: application/json' -d '{"password": "..."}'`, then add `-b cookies.txt`.
+'content-type: application/json' -d '{"username": "admin", "password": "..."}'`, then add `-b cookies.txt`.
 
 ```bash
 # ingest an Alertmanager webhook (multiple alerts per delivery supported)
@@ -220,7 +238,7 @@ backend/app/
   ml/         severity model training/inference + 12-case agent eval harness
   services/   LLM seam (mock/real), Slack service, incident ingestion
   models/     SQLAlchemy: incidents, events, runs, trace steps, slack messages
-backend/tests/  88 pytest tests
+backend/tests/  104 pytest tests
 frontend/       React dashboard (Vite, nginx + /api proxy in docker)
 data/           synthetic alerts/logs/metrics/commits, runbooks, eval set
 scripts/        send_alert.py — webhook simulator; smoke_test.py — live stack smoke test
@@ -236,5 +254,5 @@ scripts/        send_alert.py — webhook simulator; smoke_test.py — live stac
 >   with per-section markdown chunking, plus a trained scikit-learn severity classifier
 >   (**86.9% accuracy / 0.85 macro-F1**) served behind a heuristic-fallback interface.
 > - Designed a mock-LLM seam replicating Claude's wire format, enabling token-free
->   end-to-end testing of the full agent loop (88 pytest tests), with per-step agent
+>   end-to-end testing of the full agent loop (104 pytest tests), with per-step agent
 >   traces persisted to PostgreSQL and rendered in a React ops dashboard.

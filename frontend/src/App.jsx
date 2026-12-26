@@ -22,7 +22,7 @@ export default function App() {
   useEffect(() => {
     refresh();
     // an expired session surfaces as a 401 on the next poll
-    return onUnauthorized(() => setSession({ auth_required: true, authenticated: false }));
+    return onUnauthorized(() => setSession((current) => ({ ...current, auth_required: true, authenticated: false })));
   }, [refresh]);
 
   // keep trying while the backend starts up
@@ -45,7 +45,7 @@ export default function App() {
       </Empty>
     );
   } else if (!session.authenticated) {
-    content = <Login onSignedIn={refresh} />;
+    content = <Login googleEnabled={session.google_enabled} onSignedIn={refresh} />;
   } else {
     content = (
       <Routes>
@@ -61,7 +61,10 @@ export default function App() {
         <Link to="/" className="brand">incident-response-agent</Link>
         <span className="topbar-note">local · v0.1</span>
         {session?.auth_required && session.authenticated && (
-          <button className="resolve-btn" onClick={signOut}>sign out</button>
+          <>
+            <span className="topbar-user">{session.user}</span>
+            <button className="resolve-btn" onClick={signOut}>sign out</button>
+          </>
         )}
       </header>
       <main>{content}</main>

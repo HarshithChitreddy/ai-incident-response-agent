@@ -123,6 +123,13 @@ p { margin: 3px 0 8px; }
   border-radius: 4px; padding: 7px 9px; font: 13px var(--sans);
 }
 .login input:focus { outline: 1px solid var(--link); border-color: var(--link); }
+.google-btn {
+  display: flex; align-items: center; justify-content: center; gap: 9px;
+  background: #fff; color: #1f1f1f; border-radius: 4px; padding: 8px 12px; font-weight: 500;
+}
+.google-btn:hover { background: #eef1f5; text-decoration: none; }
+.login-or { text-align: center; color: var(--faint); font-size: 11px; }
+.topbar-user { color: var(--muted); font-size: 11.5px; }
 .login-error { color: var(--critical); margin: 0; font-size: 12px; }
 
 /* detail page ------------------------------------------------------------------ */

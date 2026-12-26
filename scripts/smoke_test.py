@@ -70,7 +70,7 @@ def wait_for_analysis(backend_url: str, incident_id: str, deadline: float) -> di
     raise RuntimeError(f"Agent analysis did not complete for incident {incident_id}")
 
 
-def sign_in(backend_url: str, password: str) -> None:
+def sign_in(backend_url: str, username: str, password: str) -> None:
     """Check that the API is closed to strangers, then log in."""
     try:
         request(f"{backend_url}/api/v1/incidents")
@@ -79,7 +79,11 @@ def sign_in(backend_url: str, password: str) -> None:
             raise
     else:
         raise RuntimeError("Login is on, but incidents were readable without signing in")
-    request(f"{backend_url}/api/v1/auth/login", method="POST", payload={"password": password})
+    request(
+        f"{backend_url}/api/v1/auth/login",
+        method="POST",
+        payload={"username": username, "password": password},
+    )
 
 
 def main() -> None:
@@ -101,7 +105,7 @@ def main() -> None:
 
     password = setting("DASHBOARD_PASSWORD")
     if password:
-        sign_in(backend_url, password)
+        sign_in(backend_url, setting("DASHBOARD_USERNAME") or "admin", password)
 
     status, _, body = request(
         f"{backend_url}/api/v1/alerts/webhook",

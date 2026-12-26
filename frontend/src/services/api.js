@@ -20,13 +20,15 @@ async function get(path) {
   return res.json();
 }
 
+export const GOOGLE_LOGIN_URL = `${BASE}/auth/google/login`;
+
 export const api = {
   session: () => get("/auth/session"),
-  login: async (password) => {
+  login: async (username, password) => {
     const res = await fetch(`${BASE}/auth/login`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ password }),
+      body: JSON.stringify({ username, password }),
     });
     if (res.ok) return;
     const body = await res.json().catch(() => null);

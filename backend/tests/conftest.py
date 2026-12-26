@@ -12,6 +12,8 @@ os.environ["MOCK_LLM"] = "true"
 # a developer's own .env must not switch the login on under the tests
 os.environ["DASHBOARD_PASSWORD"] = ""
 os.environ["WEBHOOK_SECRET"] = ""
+for _name in ("GOOGLE_CLIENT_ID", "GOOGLE_CLIENT_SECRET", "GOOGLE_ALLOWED_EMAILS"):
+    os.environ[_name] = ""
 # empty MODEL_DIR: tool tests exercise the deterministic heuristic fallback even
 # if a real model has been trained into backend/app/ml/artifacts on this machine
 os.environ["MODEL_DIR"] = tempfile.mkdtemp(prefix="ira-test-no-models-")

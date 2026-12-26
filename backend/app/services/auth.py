@@ -1,14 +1,17 @@
 """Dashboard sessions and webhook authentication.
 
-Sessions are stateless: the cookie holds an expiry signed with a key derived
-from the dashboard password, so changing the password signs everyone out.
+Sessions are stateless: the cookie holds the user and an expiry, signed with a key
+derived from the dashboard password, so changing the password signs everyone out.
 """
 
+import base64
 import hashlib
 import hmac
+import json
 import time
 from collections import deque
 from functools import lru_cache
+from typing import Literal
 
 from fastapi import Depends, HTTPException, Request
 
@@ -17,6 +20,8 @@ from app.config import Settings, get_settings
 SESSION_COOKIE = "ira_session"
 SESSION_TTL_SECONDS = 12 * 60 * 60
 
+SignInMethod = Literal["password", "google"]
+
 
 @lru_cache(maxsize=4)
 def _signing_key(password: str) -> bytes:
@@ -24,20 +29,33 @@ def _signing_key(password: str) -> bytes:
     return hashlib.scrypt(password.encode(), salt=b"ira-session-v1", n=2**14, r=8, p=1)
 
 
-def _sign(expires: str, password: str) -> str:
-    return hmac.new(_signing_key(password), expires.encode(), hashlib.sha256).hexdigest()
+def _sign(payload: str, password: str) -> str:
+    return hmac.new(_signing_key(password), payload.encode(), hashlib.sha256).hexdigest()
 
 
-def create_session(password: str, now: float | None = None) -> str:
-    expires = str(int((time.time() if now is None else now) + SESSION_TTL_SECONDS))
-    return f"{expires}.{_sign(expires, password)}"
+def create_session(
+    settings: Settings, method: SignInMethod, user: str, now: float | None = None
+) -> str:
+    expires = int((time.time() if now is None else now) + SESSION_TTL_SECONDS)
+    claims = json.dumps({"exp": expires, "method": method, "user": user})
+    payload = base64.urlsafe_b64encode(claims.encode()).decode()
+    return f"{payload}.{_sign(payload, settings.dashboard_password)}"
 
 
-def is_valid_session(token: str, password: str, now: float | None = None) -> bool:
-    expires, _, signature = token.partition(".")
-    if not hmac.compare_digest(signature.encode(), _sign(expires, password).encode()):
-        return False
-    return int(expires) > (time.time() if now is None else now)
+def session_user(token: str, settings: Settings, now: float | None = None) -> str | None:
+    """Who the token belongs to, or None if it is forged, expired, or that person
+    no longer has access."""
+    payload, _, signature = token.partition(".")
+    expected = _sign(payload, settings.dashboard_password)
+    if not hmac.compare_digest(signature.encode(), expected.encode()):
+        return None
+    claims = json.loads(base64.urlsafe_b64decode(payload))
+    if claims["exp"] <= (time.time() if now is None else now):
+        return None
+    user = claims["user"]
+    if claims["method"] == "google":
+        return user if user in settings.allowed_emails else None
+    return user if user == settings.dashboard_username else None
 
 
 def secrets_match(given: str, expected: str) -> bool:
@@ -69,12 +87,10 @@ class LoginThrottle:
 login_throttle = LoginThrottle()
 
 
-def has_session(request: Request, settings: Settings) -> bool:
-    return is_valid_session(request.cookies.get(SESSION_COOKIE, ""), settings.dashboard_password)
-
-
 def require_session(request: Request, settings: Settings = Depends(get_settings)) -> None:
-    if settings.auth_enabled and not has_session(request, settings):
+    if not settings.auth_enabled:
+        return
+    if session_user(request.cookies.get(SESSION_COOKIE, ""), settings) is None:
         raise HTTPException(status_code=401, detail="Sign in required")
 
 

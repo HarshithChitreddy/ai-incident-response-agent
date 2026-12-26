@@ -51,19 +51,42 @@ class Settings(BaseSettings):
 
     # Access control. Set both to require a dashboard login and an alert secret;
     # leave both empty for an open local demo.
+    dashboard_username: str = "admin"
     dashboard_password: str = ""
     webhook_secret: str = ""
     # Turn on when the dashboard is served over HTTPS
     session_cookie_secure: bool = False
 
+    # Optional Google sign-in, alongside the password. Needs all three.
+    google_client_id: str = ""
+    google_client_secret: str = ""
+    google_allowed_emails: str = ""  # comma-separated
+    # Where people open the dashboard; Google sends them back here
+    public_url: str = "http://localhost:3000"
+
     @property
     def auth_enabled(self) -> bool:
         return bool(self.dashboard_password)
 
+    @property
+    def google_enabled(self) -> bool:
+        return self.auth_enabled and bool(self.google_client_id)
+
+    @property
+    def allowed_emails(self) -> set[str]:
+        emails = (email.strip().lower() for email in self.google_allowed_emails.split(","))
+        return {email for email in emails if email}
+
     @model_validator(mode="after")
-    def _require_both_secrets(self) -> Self:
+    def _check_login_settings(self) -> Self:
         if bool(self.dashboard_password) != bool(self.webhook_secret):
             raise ValueError("Set both DASHBOARD_PASSWORD and WEBHOOK_SECRET, or neither")
+        google = [self.google_client_id, self.google_client_secret, self.allowed_emails]
+        if any(google) and not (all(google) and self.auth_enabled):
+            raise ValueError(
+                "Google sign-in needs GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET and "
+                "GOOGLE_ALLOWED_EMAILS, plus DASHBOARD_PASSWORD and WEBHOOK_SECRET"
+            )
         return self
 
 
