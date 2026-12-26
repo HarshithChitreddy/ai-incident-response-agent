@@ -39,7 +39,8 @@ fences) with these keys:
 - root_cause_commit: string — sha of the commit you blame, or "" if no commit is to blame
 - root_cause: string — most likely root cause and the evidence behind it
 - why_it_might_be_wrong: string — the strongest argument against your own conclusion
-- competing_candidates: array of {commit, reason, likelihood} — other plausible causes
+- competing_candidates: array of {commit, reason, likelihood} — other plausible causes;
+  likelihood is one of "high", "medium", "low"
 - confidence: number between 0 and 1
 - severity: one of "critical", "high", "medium", "low"
 - user_impact: string — who is affected and how badly
