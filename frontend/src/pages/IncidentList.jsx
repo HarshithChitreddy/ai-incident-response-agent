@@ -1,71 +1,113 @@
+import { useState } from "react";
 import { Link } from "react-router-dom";
+import Offline from "../components/Offline";
 import { api } from "../services/api";
+import { bandClass, capitalize, dateTime, minutesBetween, span } from "../services/format";
 import usePolling from "../services/usePolling";
-import { fmtTs, timeAgo } from "../services/format";
-import { SeverityBadge, StatusBadge } from "../components/Badges";
-import { Empty } from "../components/Panel";
+import useTitle from "../services/useTitle";
 
-export default function IncidentList() {
-  const { data: incidents, error } = usePolling(() => api.incidents(), [], 4000);
+function LiveCard({ incident }) {
+  const { data } = usePolling(() => api.analysis(incident.id), [incident.id], 4000, Boolean);
+  return (
+    <Link to={`/incidents/${incident.id}`} className={`live-card ${bandClass(incident.severity)}`}>
+      <span>{capitalize(incident.severity)}, since {dateTime(incident.started_at)}</span>
+      <h2>{incident.title}</h2>
+      <p className="live-cause">
+        {data ? data.analysis.root_cause : "No likely cause yet."}
+      </p>
+    </Link>
+  );
+}
 
-  if (error) return <Empty>API unreachable — is the backend running? ({String(error.message)})</Empty>;
-  if (incidents === undefined) return <Empty>loading…</Empty>;
-
-  const open = incidents.filter((i) => i.status !== "resolved");
-  const critical = open.filter((i) => i.severity === "critical");
+function History({ incidents }) {
+  const [query, setQuery] = useState("");
+  const words = query.toLowerCase().split(/\s+/).filter(Boolean);
+  const shown = incidents.filter((i) => {
+    const text = `${i.title} ${i.service} ${i.alertname} ${i.severity}`.toLowerCase();
+    return words.every((word) => text.includes(word));
+  });
 
   return (
-    <div className="page">
-      <div className="stats-row">
-        <div className="stat">
-          <span className="stat-value">{open.length}</span>
-          <span className="stat-label">open incidents</span>
-        </div>
-        <div className="stat stat-critical">
-          <span className="stat-value">{critical.length}</span>
-          <span className="stat-label">critical</span>
-        </div>
-        <div className="stat">
-          <span className="stat-value">{incidents.length}</span>
-          <span className="stat-label">total tracked</span>
+    <section className="history" aria-labelledby="history-title">
+      <div className="history-head">
+        <h2 id="history-title">Resolved</h2>
+        <div className="field">
+          <label htmlFor="search" className="small">Search resolved incidents</label>
+          <input
+            id="search"
+            type="search"
+            className="input"
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+          />
         </div>
       </div>
-
-      {incidents.length === 0 ? (
-        <Empty>
-          No incidents yet. Fire one with{" "}
-          <code>python scripts/send_alert.py high_error_rate</code>
-        </Empty>
+      <p className="sr-only" role="status">{query && `${shown.length} found`}</p>
+      {shown.length === 0 ? (
+        <p className="muted">No resolved incidents match “{query}”.</p>
       ) : (
         <table className="incident-table">
           <thead>
             <tr>
-              <th>severity</th>
-              <th>status</th>
-              <th>service</th>
-              <th>alert</th>
-              <th>title</th>
-              <th>started</th>
+              <th scope="col">Incident</th>
+              <th scope="col">Service</th>
+              <th scope="col">Severity</th>
+              <th scope="col">Alert received</th>
+              <th scope="col" className="num">Resolved in</th>
             </tr>
           </thead>
           <tbody>
-            {incidents.map((incident) => (
-              <tr key={incident.id}>
-                <td><SeverityBadge severity={incident.severity} /></td>
-                <td><StatusBadge status={incident.status} /></td>
-                <td className="mono">{incident.service}</td>
-                <td className="mono">{incident.alertname}</td>
-                <td>
-                  <Link to={`/incidents/${incident.id}`} className="incident-link">
-                    {incident.title}
-                  </Link>
+            {shown.map((i) => (
+              <tr key={i.id}>
+                <td><Link to={`/incidents/${i.id}`}>{i.title}</Link></td>
+                <td className="muted nowrap">{i.service}</td>
+                <td className={`sev-${i.severity}`}>{capitalize(i.severity)}</td>
+                <td className="muted nowrap">{dateTime(i.created_at)}</td>
+                <td className="num">
+                  {i.resolved_at ? span(minutesBetween(i.started_at, i.resolved_at)) : "–"}
                 </td>
-                <td title={fmtTs(incident.started_at)}>{timeAgo(incident.started_at)}</td>
               </tr>
             ))}
           </tbody>
         </table>
       )}
-    </div>
+    </section>
+  );
+}
+
+export default function IncidentList() {
+  const { data: incidents, error } = usePolling(() => api.incidents(), []);
+  const open = (incidents ?? []).filter((i) => i.status !== "resolved");
+  const resolved = (incidents ?? []).filter((i) => i.status === "resolved");
+  useTitle(open.length ? `${open.length} open` : "Incidents");
+
+  let heading = "No open incidents";
+  if (open.length) heading = `${open.length} open ${open.length === 1 ? "incident" : "incidents"}`;
+
+  return (
+    <>
+      <Offline error={error} />
+      <div className="wrap">
+        {incidents === undefined ? (
+          <p className="notice muted" role="status">Loading incidents…</p>
+        ) : (
+          <>
+            <div className="list-head">
+              <h1>{heading}</h1>
+              {!open.length && <p>New alerts show up here on their own.</p>}
+              {!incidents.length && (
+                <p>To try it, run <code>python scripts/send_alert.py high_error_rate</code></p>
+              )}
+            </div>
+            {open.length > 0 && (
+              <div className="live-grid">
+                {open.map((incident) => <LiveCard key={incident.id} incident={incident} />)}
+              </div>
+            )}
+            {resolved.length > 0 && <History incidents={resolved} />}
+          </>
+        )}
+      </div>
+    </>
   );
 }

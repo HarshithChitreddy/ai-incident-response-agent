@@ -194,10 +194,11 @@ curl localhost:8000/api/v1/incidents/<id>/postmortem     # markdown postmortem
 
 *Sample incidents analyzed by Gemini 3.5 Flash Lite.*
 
-Incident detail shows the AI analysis (confidence bar, competing candidates, "why this
-might be wrong"), the retrieved runbook with matched sections, the agent's reasoning
-trace with expandable tool inputs/outputs and token counts, the Slack feed rendered as
-Block Kit, and the postmortem.
+The dashboard follows the questions a responder asks: what broke, what to do next, how we know,
+and whether the answer could be wrong. The chart puts the suspect change and the alert on the
+same timeline as the metric. Logs, commits, the runbook, similar incidents, the Slack message,
+the postmortem and every agent step are in the tabs below it. It works on phones, by keyboard,
+and in light and dark mode.
 
 ## Tests
 

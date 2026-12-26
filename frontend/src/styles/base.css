@@ -1,0 +1,77 @@
+/* Color carries meaning here: red is the incident, blue is the code change (and
+   links), green is recovery. Everything else is ink on paper. */
+:root {
+  color-scheme: light dark;
+
+  --bg: light-dark(#ffffff, #131416);
+  --surface: light-dark(#f4f4f1, #1c1e21);
+  --ink: light-dark(#16181b, #ededea);
+  --muted: light-dark(#585c63, #a6aab1);
+  --line: light-dark(#dadad5, #34373c);
+  --control: light-dark(#85888e, #757a82);
+
+  --live: light-dark(#c2161d, #a9161c);
+  --live-text: light-dark(#b3141a, #ff8a84);
+  --high: light-dark(#a04400, #934000);
+  --high-text: light-dark(#964000, #f3a468);
+  --calm: light-dark(#2b2e33, #2b2e33);
+  --change: light-dark(#1d4fd0, #8db1ff);
+  --ok-text: light-dark(#17663f, #72cf9c);
+
+  --sans: "IBM Plex Sans Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+
+  --gutter: clamp(16px, 4vw, 48px);
+  --radius: 6px;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--bg); color: var(--ink);
+  font: 400 16px/1.55 var(--sans); overflow-x: clip;
+  -webkit-text-size-adjust: 100%;
+}
+
+h1, h2, h3, p, ol, ul, dl, dd, figure { margin: 0; }
+h1, h2 { font-stretch: 88%; text-wrap: balance; }
+h1 { font-size: clamp(1.75rem, 1.3rem + 1.8vw, 2.5rem); font-weight: 600; line-height: 1.12; }
+h2 { font-size: 1.375rem; font-weight: 600; line-height: 1.25; }
+h3 { font-size: 1rem; font-weight: 600; line-height: 1.4; }
+p { text-wrap: pretty; }
+code, pre, .code { font-family: var(--mono); font-size: 0.875em; }
+code { overflow-wrap: anywhere; }
+a { color: var(--change); text-underline-offset: 3px; text-decoration-thickness: 1px; }
+a:hover { text-decoration-thickness: 2px; }
+
+:focus-visible { outline: 3px solid var(--change); outline-offset: 2px; border-radius: 3px; }
+
+button, input, select { font: inherit; color: inherit; }
+.button {
+  display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+  min-height: 44px; padding: 8px 18px; border-radius: var(--radius);
+  border: 1px solid var(--control); background: var(--bg); color: var(--ink);
+  font-weight: 500; text-decoration: none; cursor: pointer; white-space: nowrap;
+}
+.button:hover { border-color: var(--ink); }
+.button-primary { background: var(--ink); border-color: var(--ink); color: var(--bg); }
+.button-primary:hover { background: color-mix(in srgb, var(--ink) 86%, var(--bg)); }
+.button:disabled { opacity: 0.6; cursor: progress; }
+
+.field { display: grid; gap: 6px; }
+.field label { font-weight: 500; }
+.input {
+  width: 100%; min-height: 44px; padding: 8px 12px; background: var(--bg);
+  border: 1px solid var(--control); border-radius: var(--radius);
+}
+.input:hover { border-color: var(--ink); }
+
+.muted { color: var(--muted); }
+.small { font-size: 0.875rem; }
+.sr-only {
+  position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
+  overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .button, .input, .live-card { transition: background-color 120ms, border-color 120ms; }
+}

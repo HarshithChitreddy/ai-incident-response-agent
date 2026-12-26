@@ -1,0 +1,47 @@
+.list-head { padding: 44px 0 24px; }
+.list-head p { margin-top: 6px; color: var(--muted); }
+
+/* live incidents are the loudest thing on the page */
+.live-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 12px; }
+.live-card {
+  display: flex; flex-direction: column; gap: 10px; min-height: 224px; padding: 24px;
+  border-radius: var(--radius); background: var(--band); color: #fff; text-decoration: none;
+}
+.live-card:hover { background: color-mix(in srgb, var(--band) 88%, #000); }
+.live-card h2 { font-size: 1.5rem; line-height: 1.2; }
+.live-card .live-cause {
+  margin-top: auto; padding-top: 14px; border-top: 1px solid rgb(255 255 255 / 0.35);
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden;
+}
+.band-critical { --band: var(--live); }
+.band-high { --band: var(--high); }
+.band-other { --band: var(--calm); }
+
+.history { padding: 56px 0 80px; }
+.history-head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 16px; margin-bottom: 16px; }
+.history-head .field { width: min(100%, 320px); }
+.incident-table { width: 100%; border-collapse: collapse; }
+.incident-table th {
+  padding: 8px 16px 8px 0; text-align: left; font-size: 0.875rem; font-weight: 500;
+  color: var(--muted); border-bottom: 1px solid var(--ink); white-space: nowrap;
+}
+.incident-table td { padding: 14px 16px 14px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+.incident-table tbody tr { position: relative; }
+.incident-table tbody tr:hover { background: var(--surface); }
+.incident-table a { color: var(--ink); font-weight: 500; text-decoration: none; }
+.incident-table a::after { content: ""; position: absolute; inset: 0; }
+.incident-table tr:hover a { text-decoration: underline; }
+.incident-table .num { text-align: right; padding-right: 0; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.incident-table .nowrap { white-space: nowrap; }
+.sev-critical { color: var(--live-text); font-weight: 500; }
+.sev-high { color: var(--high-text); font-weight: 500; }
+
+@media (max-width: 760px) {
+  .list-head { padding-top: 28px; }
+  .history-head .field { width: 100%; }
+  .incident-table thead { display: none; }
+  .incident-table, .incident-table tbody { display: block; }
+  .incident-table tr { display: flex; flex-wrap: wrap; gap: 2px 14px; padding: 14px 0; border-bottom: 1px solid var(--line); }
+  .incident-table td { padding: 0; border: 0; font-size: 0.9375rem; }
+  .incident-table td:first-child { flex-basis: 100%; font-size: 1rem; }
+}

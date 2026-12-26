@@ -35,7 +35,7 @@ export const api = {
     throw new Error(typeof body?.detail === "string" ? body.detail : `${res.status} ${res.statusText}`);
   },
   logout: () => fetch(`${BASE}/auth/logout`, { method: "POST" }),
-  incidents: (status) => get(`/incidents${status ? `?status=${status}` : ""}`),
+  incidents: () => get("/incidents?limit=200"),
   incident: (id) => get(`/incidents/${id}`),
   analysis: (id) => get(`/incidents/${id}/analysis`),
   trace: (id) => get(`/incidents/${id}/trace`),
