@@ -2,7 +2,7 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Literal, Self
 
-from pydantic import model_validator
+from pydantic import AwareDatetime, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 _REPO_ROOT = Path(__file__).resolve().parents[2]
@@ -61,6 +61,14 @@ class Settings(BaseSettings):
     google_client_id: str = ""
     google_client_secret: str = ""
     google_allowed_emails: str = ""  # comma-separated
+    # A dashboard strangers can use without a login: sample alerts only, limited AI
+    # runs, and it cleans up after itself. Can't be combined with the login.
+    public_demo: bool = False
+    demo_runs_per_hour: int = 20
+    demo_runs_per_day: int = 60
+    demo_runs_per_visitor: int = 4  # in any 10 minutes
+    demo_ends_at: AwareDatetime | None = None  # no AI runs from then on
+
     # Where people open the dashboard; Google sends them back here
     public_url: str = "http://localhost:3000"
 
@@ -81,6 +89,8 @@ class Settings(BaseSettings):
     def _check_login_settings(self) -> Self:
         if bool(self.dashboard_password) != bool(self.webhook_secret):
             raise ValueError("Set both DASHBOARD_PASSWORD and WEBHOOK_SECRET, or neither")
+        if self.public_demo and self.auth_enabled:
+            raise ValueError("PUBLIC_DEMO has no login, so leave DASHBOARD_PASSWORD empty")
         google = [self.google_client_id, self.google_client_secret, self.allowed_emails]
         if any(google) and not (all(google) and self.auth_enabled):
             raise ValueError(

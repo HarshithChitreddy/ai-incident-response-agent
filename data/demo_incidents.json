@@ -1,0 +1,2998 @@
+{
+ "incidents": [
+  {
+   "id": "7c849a74-4ab5-4ff6-a2d5-2b04f862233e",
+   "fingerprint": "a3f8c2e91b4d7f06",
+   "alertname": "HighErrorRate",
+   "service": "checkout-service",
+   "severity": "critical",
+   "status": "open",
+   "title": "checkout-service error rate at 12.4% (threshold 2%)",
+   "description": "5xx error rate for checkout-service has been above 2% for 5 minutes. Current value: 12.4%. Most errors originate from POST /api/checkout/confirm.",
+   "labels": {
+    "env": "production",
+    "team": "payments",
+    "service": "checkout-service",
+    "severity": "critical",
+    "alertname": "HighErrorRate"
+   },
+   "annotations": {
+    "summary": "checkout-service error rate at 12.4% (threshold 2%)",
+    "description": "5xx error rate for checkout-service has been above 2% for 5 minutes. Current value: 12.4%. Most errors originate from POST /api/checkout/confirm."
+   },
+   "started_at": "2026-07-07T14:02:00+00:00",
+   "resolved_at": null,
+   "created_at": "2026-12-26T02:33:12.810584+00:00",
+   "updated_at": "2026-12-26T02:33:12.810585+00:00"
+  },
+  {
+   "id": "b50722ed-1d2e-450e-98af-4cbd3a232c2f",
+   "fingerprint": "c9d0e6f5137a842b",
+   "alertname": "DBConnectionPoolExhausted",
+   "service": "orders-service",
+   "severity": "critical",
+   "status": "open",
+   "title": "orders-service DB connection pool exhausted (0 idle of 5)",
+   "description": "orders-service has had zero idle database connections for 5 minutes. Requests are queueing and timing out waiting for a connection.",
+   "labels": {
+    "env": "production",
+    "team": "fulfillment",
+    "service": "orders-service",
+    "severity": "critical",
+    "alertname": "DBConnectionPoolExhausted"
+   },
+   "annotations": {
+    "summary": "orders-service DB connection pool exhausted (0 idle of 5)",
+    "description": "orders-service has had zero idle database connections for 5 minutes. Requests are queueing and timing out waiting for a connection."
+   },
+   "started_at": "2026-07-07T14:20:00+00:00",
+   "resolved_at": null,
+   "created_at": "2026-12-26T02:33:12.834827+00:00",
+   "updated_at": "2026-12-26T02:33:12.834828+00:00"
+  },
+  {
+   "id": "b01f5d51-02be-4be8-9a9e-5957c5218633",
+   "fingerprint": "d2c4b8a67e90f153",
+   "alertname": "HighMemoryUsage",
+   "service": "recommendation-service",
+   "severity": "warning",
+   "status": "resolved",
+   "title": "recommendation-service memory at 91% of limit and climbing",
+   "description": "Container memory usage for recommendation-service has risen steadily from 62% to 91% over 6 hours with flat traffic. OOM kill likely within the hour.",
+   "labels": {
+    "env": "production",
+    "team": "discovery",
+    "service": "recommendation-service",
+    "severity": "warning",
+    "alertname": "HighMemoryUsage"
+   },
+   "annotations": {
+    "summary": "recommendation-service memory at 91% of limit and climbing",
+    "description": "Container memory usage for recommendation-service has risen steadily from 62% to 91% over 6 hours with flat traffic. OOM kill likely within the hour."
+   },
+   "started_at": "2026-07-07T14:30:00+00:00",
+   "resolved_at": "2026-07-07T15:22:00+00:00",
+   "created_at": "2026-12-26T02:33:12.518255+00:00",
+   "updated_at": "2026-12-26T02:33:26.878339+00:00"
+  },
+  {
+   "id": "85a175fa-06d1-48db-bceb-f856967b0a70",
+   "fingerprint": "b7e1d4a208c95f31",
+   "alertname": "HighLatencyP95",
+   "service": "search-service",
+   "severity": "medium",
+   "status": "resolved",
+   "title": "search-service p95 latency at 2400ms (threshold 800ms)",
+   "description": "p95 latency for GET /api/search has been above 800ms for 10 minutes. Current value: 2400ms.",
+   "labels": {
+    "env": "production",
+    "team": "discovery",
+    "service": "search-service",
+    "severity": "warning",
+    "alertname": "HighLatencyP95"
+   },
+   "annotations": {
+    "summary": "search-service p95 latency at 2400ms (threshold 800ms)",
+    "description": "p95 latency for GET /api/search has been above 800ms for 10 minutes. Current value: 2400ms."
+   },
+   "started_at": "2026-07-07T14:10:00+00:00",
+   "resolved_at": "2026-07-07T14:48:00+00:00",
+   "created_at": "2026-12-26T02:33:12.765991+00:00",
+   "updated_at": "2026-12-26T02:33:31.994346+00:00"
+  }
+ ],
+ "alert_events": [
+  {
+   "id": "5f06d85c-b9c0-4d6c-8cb0-38dd3d9f7e14",
+   "incident_id": "b01f5d51-02be-4be8-9a9e-5957c5218633",
+   "status": "firing",
+   "payload": {
+    "endsAt": "0001-01-01T00:00:00Z",
+    "labels": {
+     "env": "production",
+     "team": "discovery",
+     "service": "recommendation-service",
+     "severity": "warning",
+     "alertname": "HighMemoryUsage"
+    },
+    "status": "firing",
+    "startsAt": "2026-07-07T14:30:00Z",
+    "annotations": {
+     "summary": "recommendation-service memory at 91% of limit and climbing",
+     "description": "Container memory usage for recommendation-service has risen steadily from 62% to 91% over 6 hours with flat traffic. OOM kill likely within the hour."
+    },
+    "fingerprint": "d2c4b8a67e90f153",
+    "generatorURL": "http://prometheus:9090/graph?g0.expr=container_memory_usage_bytes"
+   },
+   "received_at": "2026-12-26T02:33:12.519895+00:00"
+  },
+  {
+   "id": "c2461633-7f74-418d-ba89-f878dab55e4b",
+   "incident_id": "85a175fa-06d1-48db-bceb-f856967b0a70",
+   "status": "firing",
+   "payload": {
+    "endsAt": "0001-01-01T00:00:00Z",
+    "labels": {
+     "env": "production",
+     "team": "discovery",
+     "service": "search-service",
+     "severity": "warning",
+     "alertname": "HighLatencyP95"
+    },
+    "status": "firing",
+    "startsAt": "2026-07-07T14:10:00Z",
+    "annotations": {
+     "summary": "search-service p95 latency at 2400ms (threshold 800ms)",
+     "description": "p95 latency for GET /api/search has been above 800ms for 10 minutes. Current value: 2400ms."
+    },
+    "fingerprint": "b7e1d4a208c95f31",
+    "generatorURL": "http://prometheus:9090/graph?g0.expr=histogram_quantile%280.95%2C+http_request_duration_seconds%29"
+   },
+   "received_at": "2026-12-26T02:33:12.766893+00:00"
+  },
+  {
+   "id": "6a7e7573-4ddc-4f83-b344-c701e8f52c1a",
+   "incident_id": "7c849a74-4ab5-4ff6-a2d5-2b04f862233e",
+   "status": "firing",
+   "payload": {
+    "endsAt": "0001-01-01T00:00:00Z",
+    "labels": {
+     "env": "production",
+     "team": "payments",
+     "service": "checkout-service",
+     "severity": "critical",
+     "alertname": "HighErrorRate"
+    },
+    "status": "firing",
+    "startsAt": "2026-07-07T14:02:00Z",
+    "annotations": {
+     "summary": "checkout-service error rate at 12.4% (threshold 2%)",
+     "description": "5xx error rate for checkout-service has been above 2% for 5 minutes. Current value: 12.4%. Most errors originate from POST /api/checkout/confirm."
+    },
+    "fingerprint": "a3f8c2e91b4d7f06",
+    "generatorURL": "http://prometheus:9090/graph?g0.expr=rate%28http_requests_total%7Bstatus%3D~%225..%22%7D%5B5m%5D%29"
+   },
+   "received_at": "2026-12-26T02:33:12.811287+00:00"
+  },
+  {
+   "id": "b2aeeb20-14c3-452d-b12c-c61133759548",
+   "incident_id": "b50722ed-1d2e-450e-98af-4cbd3a232c2f",
+   "status": "firing",
+   "payload": {
+    "endsAt": "0001-01-01T00:00:00Z",
+    "labels": {
+     "env": "production",
+     "team": "fulfillment",
+     "service": "orders-service",
+     "severity": "critical",
+     "alertname": "DBConnectionPoolExhausted"
+    },
+    "status": "firing",
+    "startsAt": "2026-07-07T14:20:00Z",
+    "annotations": {
+     "summary": "orders-service DB connection pool exhausted (0 idle of 5)",
+     "description": "orders-service has had zero idle database connections for 5 minutes. Requests are queueing and timing out waiting for a connection."
+    },
+    "fingerprint": "c9d0e6f5137a842b",
+    "generatorURL": "http://prometheus:9090/graph?g0.expr=db_pool_idle_connections"
+   },
+   "received_at": "2026-12-26T02:33:12.835467+00:00"
+  },
+  {
+   "id": "aee31d1d-2f5b-4728-bce0-db0799fbbf91",
+   "incident_id": "b01f5d51-02be-4be8-9a9e-5957c5218633",
+   "status": "resolved",
+   "payload": {
+    "endsAt": "2026-07-07T15:22:00Z",
+    "labels": {
+     "env": "production",
+     "team": "discovery",
+     "service": "recommendation-service",
+     "severity": "warning",
+     "alertname": "HighMemoryUsage"
+    },
+    "status": "resolved",
+    "startsAt": "2026-07-07T14:30:00Z",
+    "annotations": {
+     "summary": "recommendation-service memory at 91% of limit and climbing",
+     "description": "Container memory usage for recommendation-service has risen steadily from 62% to 91% over 6 hours with flat traffic. OOM kill likely within the hour."
+    },
+    "fingerprint": "d2c4b8a67e90f153",
+    "generatorURL": "http://prometheus:9090/graph?g0.expr=container_memory_usage_bytes"
+   },
+   "received_at": "2026-12-26T02:33:26.879408+00:00"
+  },
+  {
+   "id": "d10de96e-8f44-4a12-905c-86f98a495279",
+   "incident_id": "85a175fa-06d1-48db-bceb-f856967b0a70",
+   "status": "resolved",
+   "payload": {
+    "endsAt": "2026-07-07T14:48:00Z",
+    "labels": {
+     "env": "production",
+     "team": "discovery",
+     "service": "search-service",
+     "severity": "warning",
+     "alertname": "HighLatencyP95"
+    },
+    "status": "resolved",
+    "startsAt": "2026-07-07T14:10:00Z",
+    "annotations": {
+     "summary": "search-service p95 latency at 2400ms (threshold 800ms)",
+     "description": "p95 latency for GET /api/search has been above 800ms for 10 minutes. Current value: 2400ms."
+    },
+    "fingerprint": "b7e1d4a208c95f31",
+    "generatorURL": "http://prometheus:9090/graph?g0.expr=histogram_quantile%280.95%2C+http_request_duration_seconds%29"
+   },
+   "received_at": "2026-12-26T02:33:31.995306+00:00"
+  }
+ ],
+ "resolutions": [
+  {
+   "incident_id": "b01f5d51-02be-4be8-9a9e-5957c5218633",
+   "how": "other",
+   "commit": null,
+   "note": "Rolled out a size limit on the embedding cache and restarted the pods",
+   "cause_correct": "yes",
+   "created_at": "2026-12-26T02:33:29.944422+00:00"
+  },
+  {
+   "incident_id": "85a175fa-06d1-48db-bceb-f856967b0a70",
+   "how": "other",
+   "commit": null,
+   "note": "Turned off synonym expansion with its feature flag",
+   "cause_correct": "yes",
+   "created_at": "2026-12-26T02:33:35.060470+00:00"
+  }
+ ],
+ "agent_runs": [
+  {
+   "id": "64ab254a-3140-4ff6-9cfd-a0cae5900342",
+   "incident_id": "b50722ed-1d2e-450e-98af-4cbd3a232c2f",
+   "kind": "triage",
+   "status": "completed",
+   "model": "gemini-3.5-flash-lite",
+   "result": {
+    "severity": "critical",
+    "confidence": 0.98,
+    "root_cause": "Commit e71a5cd90b26 reduced the SQLAlchemy connection pool_size from 20 to 5 and max_overflow from 10 to 0. Under normal production load (~65 RPS), a max pool size of 5 is entirely inadequate, causing requests to queue, exhaust the pool, and time out.",
+    "slack_brief": ":rotating_light: *CRITICAL INCIDENT: orders-service DB Connection Pool Exhausted*\n\n* *Status:* OPEN | Started: 14:20 UTC\n* *What we know:* Zero idle DB connections for 5+ mins; requests are queueing and timing out.\n* *Likely Cause (98% confidence):* Commit `e71a5cd90b26` incorrectly reduced SQLAlchemy `pool_size` from 20 to 5 and `max_overflow` to 0, which cannot handle normal production load (~65 RPS).\n* *User Impact:* Users placing or managing orders are experiencing 503 errors and high request latencies.\n* *Next Step:* Revert commit `e71a5cd90b26` immediately and redeploy `orders-service` to restore the previous connection pool limits.",
+    "user_impact": "Users attempting to place or manage orders are experiencing 503 Service Unavailable errors and high latency as requests timeout waiting for database connections.",
+    "root_cause_commit": "e71a5cd90b26",
+    "competing_candidates": [
+     {
+      "commit": "3c6f10b5d8e2",
+      "reason": "Recent commit in orders-service, though it was test-only and deployed a day earlier.",
+      "likelihood": "low"
+     }
+    ],
+    "why_it_might_be_wrong": "While the pool reduction matches the onset of the incident, traffic volume or downstream database query latency could have also increased, making a pool size of 5 insufficient even if it theoretically should have handled lower traffic.",
+    "recommended_runbook_steps": [
+     "Revert commit e71a5cd90b26 to restore pool_size to 20 and max_overflow to 10.",
+     "Redeploy orders-service with the restored database pool configuration.",
+     "Monitor error rate, p95 latency, and connection pool metrics for 15 minutes to confirm recovery."
+    ]
+   },
+   "error": "",
+   "started_at": "2026-12-26T02:33:12.837556+00:00",
+   "finished_at": "2026-12-26T02:33:24.569472+00:00"
+  },
+  {
+   "id": "9c2a6500-36fd-4dc3-a671-a315b8b32801",
+   "incident_id": "85a175fa-06d1-48db-bceb-f856967b0a70",
+   "kind": "triage",
+   "status": "completed",
+   "model": "gemini-3.5-flash-lite",
+   "result": {
+    "severity": "medium",
+    "confidence": 0.95,
+    "root_cause": "Commit 12dfe08a94bc introduced synonym expansion in the query parser without a cap on the expanded term count. This exponentially increased Elasticsearch clause counts for multi-token search queries, causing CPU utilization to spike to 71% and p95 latency to degrade to 2400ms.",
+    "slack_brief": ":rotating_light: *INCIDENT BRIEF: search-service High Latency* :rotating_light:\n\n*Status:* :red_circle: Open (Severity: Warning)\n*What we know:* `GET /api/search` p95 latency is at 2400ms (threshold 800ms) since 14:10 UTC. ES CPU spiked to 71%.\n*Likely Cause:* Uncapped synonym expansion in commit `12dfe08a94bc` causing exponential ES clause growth (*Confidence: 95%*).\n*User Impact:* Users experience severe search delays up to 2.4s and occasional upstream 504 timeouts.\n*Next Step:* Roll back commit `12dfe08a94bc` on `search-service` and monitor p95 recovery.",
+    "user_impact": "Users searching via GET /api/search experience severe latency up to 2400ms, with occasional upstream gateway timeouts (504).",
+    "root_cause_commit": "12dfe08a94bc",
+    "competing_candidates": [
+     {
+      "commit": "58ab34e7f90d",
+      "reason": "Routine base image Python patch bump across services; unlikely to specifically affect query parsing and search latency.",
+      "likelihood": "low"
+     }
+    ],
+    "why_it_might_be_wrong": "Request rate remained flat while latency and CPU climbed gradually over several hours, which can sometimes indicate a gradual resource leak or cache TTL decay rather than an immediate deploy artifact. However, the exact timing of the latency inflection following the morning deploy and the nature of the query parser diff strongly implicate the commit.",
+    "recommended_runbook_steps": [
+     "Roll back commit 12dfe08a94bc on search-service.",
+     "Verify that p95 latency returns below the 800ms threshold for 15 minutes.",
+     "Create a follow-up ticket to add a hard limit/capping mechanism to the synonym expansion dictionary lookup."
+    ]
+   },
+   "error": "",
+   "started_at": "2026-12-26T02:33:12.772636+00:00",
+   "finished_at": "2026-12-26T02:33:24.791171+00:00"
+  },
+  {
+   "id": "761beefd-0d0c-4160-a269-d0a55122aee6",
+   "incident_id": "b01f5d51-02be-4be8-9a9e-5957c5218633",
+   "kind": "triage",
+   "status": "completed",
+   "model": "gemini-3.5-flash-lite",
+   "result": {
+    "severity": "warning",
+    "confidence": 0.95,
+    "root_cause": "Unbounded module-level dict caching user embedding tensors keyed by user_id without any eviction policy (TODO noted in commit message). As unique users make requests, the cache grows monotonically until container memory limit is reached.",
+    "slack_brief": ":rotating_light: *INCIDENT BRIEF: HighMemoryUsage* :rotating_light:\n*Service:* `recommendation-service` | *Status:* :red_circle: Open (Warning)\n\n*What we know:* Container memory has climbed steadily from 62% to 91% over 6 hours despite flat traffic. OOM kill is likely within the hour.\n*Likely cause:* Unbounded module-level dict caching user embedding tensors without an eviction policy. (Confidence: 95%)\n*User impact:* None yet (error rate stable at ~0.2%, p95 latency slightly elevated to 360ms), but imminent risk of cascading failures from OOM restarts.\n*Immediate next step:* Perform an immediate rolling restart to clear memory, then apply an LRU/TTL eviction policy to the user embedding cache.",
+    "user_impact": "No immediate user impact currently (error rate remains at ~0.2%, latency is slightly elevated up to p95 360ms), but imminent risk of OOM kills and cascading failures if the service restarts repeatedly.",
+    "root_cause_commit": "77c3ab6f21e9",
+    "competing_candidates": [
+     {
+      "commit": "f6e2078c13da",
+      "reason": "Doubled recommendation batch size from 32 to 64, which increases working memory per request, though batch size changes typically cause a step-function jump in memory rather than a continuous linear climb.",
+      "likelihood": "low"
+     },
+     {
+      "commit": "58ab34e7f90d",
+      "reason": "Routine base image / Python runtime bump which could theoretically alter memory allocator behavior or GC thresholds.",
+      "likelihood": "low"
+     }
+    ],
+    "why_it_might_be_wrong": "The commit was deployed ~6 hours prior, but memory growth was gradual and tracked right alongside traffic and user accumulation; it's possible that a slow tensor memory leak inside PyTorch/CUDA runtime is interacting with the embedding cache, though the cache alone is sufficient to explain unbounded growth.",
+    "recommended_runbook_steps": [
+     "Perform an immediate rolling restart of recommendation-service to clear memory and prevent impending OOM kill.",
+     "Revert commit 77c3ab6f21e9 or apply an LRU/TTL eviction policy to the user embedding cache.",
+     "Monitor memory stabilization for 6 hours post-fix to confirm heap usage is bounded."
+    ]
+   },
+   "error": "",
+   "started_at": "2026-12-26T02:33:12.718777+00:00",
+   "finished_at": "2026-12-26T02:33:25.063863+00:00"
+  },
+  {
+   "id": "ce4c5ed8-bf79-4bf6-bdd9-8c879bc4c54f",
+   "incident_id": "7c849a74-4ab5-4ff6-a2d5-2b04f862233e",
+   "kind": "triage",
+   "status": "completed",
+   "model": "gemini-3.5-flash-lite",
+   "result": {
+    "severity": "critical",
+    "confidence": 0.98,
+    "root_cause": "Commit 9f2c41ab7e03 reduced PAYMENT_GATEWAY_TIMEOUT_MS from 5000ms to 2000ms and wrapped the authorize() call in a 3-attempt retry with no backoff. This caused legitimate requests that take longer than 2s to time out and immediately retry 3 times with zero backoff, triggering a retry storm that amplified traffic (request rate up 25%), increased CPU/latency, and resulted in a 12.4% 5xx error rate on POST /api/checkout/confirm.",
+    "slack_brief": ":rotating_light: *CRITICAL INCIDENT: checkout-service High Error Rate*\n\n*Status:* Ongoing | Started: 2026-07-07 14:02 UTC\n*What we know:* `checkout-service` 5xx error rate is at 12.4% (threshold 2%), concentrated on `POST /api/checkout/confirm`. Traffic is up 25%.\n*Likely Cause:* Commit `9f2c41ab7e03` (Confidence: 98%). Reduced payment timeout to 2s and added a 3-attempt zero-backoff retry, triggering a retry storm.\n*User Impact:* Customers attempting purchases are hitting 502 errors and checkout failures due to authorization timeouts.\n*Next Step:* Roll back commit `9f2c41ab7e03` immediately to restore 5s timeouts and remove the retry wrapper. :sos:",
+    "user_impact": "Users attempting to complete purchases via POST /api/checkout/confirm are experiencing 502 Bad Gateway failures and checkout failures due to payment authorization timeouts and retry exhaustion.",
+    "root_cause_commit": "9f2c41ab7e03",
+    "competing_candidates": [
+     {
+      "commit": "4b8e19d3c5f7",
+      "reason": "Added structured logging and trace-id propagation for confirmation handlers just before the incident, but contained no functional/behavioral changes.",
+      "likelihood": "low"
+     },
+     {
+      "commit": "a05d92c8471f",
+      "reason": "Stripe client library version bump, but deployed nearly 22 hours prior without incident.",
+      "likelihood": "low"
+     }
+    ],
+    "why_it_might_be_wrong": "It is theoretically possible that the payment gateway upstream experienced a sudden degradation or outage at exactly 13:12 UTC, coinciding with the deployment. However, the exact correlation with the timeout reduction commit and the presence of zero-backoff retry logs strongly implicate the deployment.",
+    "recommended_runbook_steps": [
+     "Roll back commit 9f2c41ab7e03 immediately to restore the 5-second timeout and remove the aggressive zero-backoff retry wrapper.",
+     "Verify that error rates drop below 1% for 15 consecutive minutes.",
+     "Monitor upstream payment gateway dependency health and request volume to ensure the retry storm has subsided."
+    ]
+   },
+   "error": "",
+   "started_at": "2026-12-26T02:33:12.813783+00:00",
+   "finished_at": "2026-12-26T02:33:25.980655+00:00"
+  },
+  {
+   "id": "592173fb-a1ea-4511-ad75-97a9da96cd06",
+   "incident_id": "b01f5d51-02be-4be8-9a9e-5957c5218633",
+   "kind": "postmortem",
+   "status": "completed",
+   "model": "gemini-3.5-flash-lite",
+   "result": {
+    "markdown": "# Postmortem: recommendation-service HighMemoryUsage\n\n## Summary\nOn 2026-07-07, `recommendation-service` experienced a steady increase in memory usage, reaching 91% of its limit under flat traffic. An imminent Out-Of-Memory (OOM) kill was averted when a size limit was applied to the embedding cache and the pods were restarted. No user requests failed due to the incident, though latency was slightly elevated up to p95 360ms.\n\n## Timeline (UTC)\n- 2026-07-07T14:30:00+00:00 - Alert fired, incident opened\n- 2026-07-07T15:22:00+00:00 - Incident resolved\n\n## Root Cause\nThe likely root cause is an unbounded module-level dictionary caching user embedding tensors keyed by `user_id` without any eviction policy (noted with a TODO in the commit message). As unique users made requests, the cache grew monotonically until the container memory limit was reached. \n\n## Impact\nNo immediate user impact occurred; the error rate remained at ~0.2%, but latency was slightly elevated up to p95 360ms. There was an imminent risk of OOM kills and cascading failures if the service had restarted repeatedly.\n\n## Resolution\nRolled out a size limit on the embedding cache and restarted the pods\n\n## Action Items\n1. Perform an immediate rolling restart of recommendation-service to clear memory and prevent impending OOM kill.\n2. Revert commit 77c3ab6f21e9 or apply an LRU/TTL eviction policy to the user embedding cache.\n3. Monitor memory stabilization for 6 hours post-fix to confirm heap usage is bounded.\n\n## Prevention\nImplement mandatory code review policies for in-memory caching mechanisms to ensure that all caches include explicit eviction policies (such as LRU or TTL) or strict size limits prior to deployment.\n"
+   },
+   "error": "",
+   "started_at": "2026-12-26T02:33:29.954936+00:00",
+   "finished_at": "2026-12-26T02:33:31.854482+00:00"
+  },
+  {
+   "id": "2076b557-1454-4701-9f56-cf4ca6b4feac",
+   "incident_id": "85a175fa-06d1-48db-bceb-f856967b0a70",
+   "kind": "postmortem",
+   "status": "completed",
+   "model": "gemini-3.5-flash-lite",
+   "result": {
+    "markdown": "# Postmortem: search-service p95 latency at 2400ms (threshold 800ms)\n\n## Summary\nOn 2026-07-07, `search-service` experienced a degradation in p95 latency for `GET /api/search`, reaching 2400ms against a threshold of 800ms. The incident lasted for 38 minutes and was resolved by disabling synonym expansion via its feature flag.\n\n## Timeline (UTC)\n- 2026-07-07T14:10:00+00:00 - Alert fired, incident opened\n- 2026-07-07T14:48:00+00:00 - Incident resolved\n\n## Root Cause\nCommit 12dfe08a94bc introduced synonym expansion in the query parser without a cap on the expanded term count. This exponentially increased Elasticsearch clause counts for multi-token search queries, causing CPU utilization to spike to 71% and p95 latency to degrade to 2400ms.\n\n## Impact\nUsers searching via `GET /api/search` experienced severe latency up to 2400ms, with occasional upstream gateway timeouts (504).\n\n## Resolution\nTurned off synonym expansion with its feature flag\n\n## Action Items\n1. Roll back commit 12dfe08a94bc on search-service.\n2. Verify that p95 latency returns below the 800ms threshold for 15 minutes.\n3. Create a follow-up ticket to add a hard limit/capping mechanism to the synonym expansion dictionary lookup.\n\n## Prevention\nImplement strict caps on expanded term counts within the query parser prior to enabling synonym expansion features, and ensure robust load and query-complexity testing for search parser modifications.\n"
+   },
+   "error": "",
+   "started_at": "2026-12-26T02:33:35.077612+00:00",
+   "finished_at": "2026-12-26T02:33:37.018723+00:00"
+  }
+ ],
+ "agent_trace_steps": [
+  {
+   "id": "b441f8ed-92a9-4fc2-9d22-357c502f1041",
+   "run_id": "9c2a6500-36fd-4dc3-a671-a315b8b32801",
+   "seq": 1,
+   "step_type": "llm_call",
+   "name": "triage_agent",
+   "input": {
+    "iteration": 0
+   },
+   "output": {
+    "content": [
+     {
+      "id": "call_8877751145306507775",
+      "name": "query_metrics",
+      "type": "tool_use",
+      "input": {
+       "service": "search-service"
+      }
+     },
+     {
+      "id": "call_8877751145306508398",
+      "name": "search_logs",
+      "type": "tool_use",
+      "input": {
+       "level": "ERROR",
+       "service": "search-service"
+      }
+     },
+     {
+      "id": "call_8877751145306509021",
+      "name": "get_recent_commits",
+      "type": "tool_use",
+      "input": {
+       "service": "search-service"
+      }
+     },
+     {
+      "id": "call_8877751145306505548",
+      "name": "retrieve_runbook",
+      "type": "tool_use",
+      "input": {
+       "query": "HighLatencyP95 search-service p95 latency GET /api/search 2400ms"
+      }
+     },
+     {
+      "id": "call_8877751145306506171",
+      "name": "find_similar_incidents",
+      "type": "tool_use",
+      "input": {
+       "service": "search-service",
+       "alertname": "HighLatencyP95"
+      }
+     },
+     {
+      "id": "call_8877751145306506794",
+      "name": "predict_severity",
+      "type": "tool_use",
+      "input": {
+       "cpu_pct": 45,
+       "service": "search-service",
+       "alertname": "HighLatencyP95",
+       "memory_pct": 62,
+       "error_rate_pct": 0.1,
+       "latency_p95_ms": 2400,
+       "request_rate_rps": 120,
+       "deploy_within_hour": true
+      }
+     }
+    ],
+    "stop_reason": "tool_use"
+   },
+   "tokens_in": 962,
+   "tokens_out": 217,
+   "created_at": "2026-12-26T02:33:14.412422+00:00"
+  },
+  {
+   "id": "8f145e15-34bf-44dd-8722-04ce74ef4455",
+   "run_id": "761beefd-0d0c-4160-a269-d0a55122aee6",
+   "seq": 1,
+   "step_type": "llm_call",
+   "name": "triage_agent",
+   "input": {
+    "iteration": 0
+   },
+   "output": {
+    "content": [
+     {
+      "id": "call_11869146820464902731",
+      "name": "query_metrics",
+      "type": "tool_use",
+      "input": {
+       "service": "recommendation-service"
+      }
+     },
+     {
+      "id": "call_11869146820464905428",
+      "name": "search_logs",
+      "type": "tool_use",
+      "input": {
+       "level": "ERROR",
+       "service": "recommendation-service"
+      }
+     },
+     {
+      "id": "call_11869146820464904029",
+      "name": "get_recent_commits",
+      "type": "tool_use",
+      "input": {
+       "service": "recommendation-service"
+      }
+     },
+     {
+      "id": "call_11869146820464902630",
+      "name": "retrieve_runbook",
+      "type": "tool_use",
+      "input": {
+       "query": "HighMemoryUsage recommendation-service memory leak OOM container limit climbing"
+      }
+     },
+     {
+      "id": "call_11869146820464905327",
+      "name": "find_similar_incidents",
+      "type": "tool_use",
+      "input": {
+       "service": "recommendation-service",
+       "alertname": "HighMemoryUsage"
+      }
+     },
+     {
+      "id": "call_11869146820464903928",
+      "name": "predict_severity",
+      "type": "tool_use",
+      "input": {
+       "cpu_pct": 35,
+       "service": "recommendation-service",
+       "alertname": "HighMemoryUsage",
+       "memory_pct": 91,
+       "error_rate_pct": 0.2,
+       "latency_p95_ms": 140,
+       "request_rate_rps": 120,
+       "deploy_within_hour": true
+      }
+     }
+    ],
+    "stop_reason": "tool_use"
+   },
+   "tokens_in": 952,
+   "tokens_out": 207,
+   "created_at": "2026-12-26T02:33:14.414493+00:00"
+  },
+  {
+   "id": "61f3352e-433d-49a4-ae33-7f739cead3f8",
+   "run_id": "9c2a6500-36fd-4dc3-a671-a315b8b32801",
+   "seq": 2,
+   "step_type": "tool_call",
+   "name": "query_metrics",
+   "input": {
+    "service": "search-service"
+   },
+   "output": {
+    "series": [
+     {
+      "cpu_pct": 52,
+      "service": "search-service",
+      "timestamp": "2026-07-07T13:00:00Z",
+      "memory_pct": 66,
+      "error_rate_pct": 0.2,
+      "latency_p95_ms": 520,
+      "request_rate_rps": 210
+     },
+     {
+      "cpu_pct": 55,
+      "service": "search-service",
+      "timestamp": "2026-07-07T13:10:00Z",
+      "memory_pct": 66,
+      "error_rate_pct": 0.2,
+      "latency_p95_ms": 780,
+      "request_rate_rps": 212
+     },
+     {
+      "cpu_pct": 58,
+      "service": "search-service",
+      "timestamp": "2026-07-07T13:20:00Z",
+      "memory_pct": 67,
+      "error_rate_pct": 0.3,
+      "latency_p95_ms": 1150,
+      "request_rate_rps": 215
+     },
+     {
+      "cpu_pct": 61,
+      "service": "search-service",
+      "timestamp": "2026-07-07T13:30:00Z",
+      "memory_pct": 67,
+      "error_rate_pct": 0.3,
+      "latency_p95_ms": 1620,
+      "request_rate_rps": 214
+     },
+     {
+      "cpu_pct": 64,
+      "service": "search-service",
+      "timestamp": "2026-07-07T13:40:00Z",
+      "memory_pct": 67,
+      "error_rate_pct": 0.5,
+      "latency_p95_ms": 1890,
+      "request_rate_rps": 216
+     },
+     {
+      "cpu_pct": 67,
+      "service": "search-service",
+      "timestamp": "2026-07-07T13:50:00Z",
+      "memory_pct": 68,
+      "error_rate_pct": 0.8,
+      "latency_p95_ms": 2150,
+      "request_rate_rps": 218
+     },
+     {
+      "cpu_pct": 69,
+      "service": "search-service",
+      "timestamp": "2026-07-07T14:00:00Z",
+      "memory_pct": 68,
+      "error_rate_pct": 1.2,
+      "latency_p95_ms": 2340,
+      "request_rate_rps": 219
+     },
+     {
+      "cpu_pct": 71,
+      "service": "search-service",
+      "timestamp": "2026-07-07T14:10:00Z",
+      "memory_pct": 68,
+      "error_rate_pct": 1.6,
+      "latency_p95_ms": 2400,
+      "request_rate_rps": 220
+     }
+    ],
+    "window": {
+     "to": "2026-07-07T14:10:00Z",
+     "from": "2026-07-07T13:00:00Z"
+    },
+    "service": "search-service",
+    "summary": {
+     "cpu_pct": {
+      "current": 69.0,
+      "baseline": 55.0,
+      "delta_pct": 25.5
+     },
+     "memory_pct": {
+      "current": 68.0,
+      "baseline": 66.33,
+      "delta_pct": 2.5
+     },
+     "error_rate_pct": {
+      "current": 1.2,
+      "baseline": 0.23,
+      "delta_pct": 414.3
+     },
+     "latency_p95_ms": {
+      "current": 2296.67,
+      "baseline": 816.67,
+      "delta_pct": 181.2
+     },
+     "request_rate_rps": {
+      "current": 219.0,
+      "baseline": 212.33,
+      "delta_pct": 3.1
+     }
+    }
+   },
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "created_at": "2026-12-26T02:33:14.427406+00:00"
+  },
+  {
+   "id": "a0431bf6-f71f-42fc-9040-7a72f3d9d43f",
+   "run_id": "761beefd-0d0c-4160-a269-d0a55122aee6",
+   "seq": 2,
+   "step_type": "tool_call",
+   "name": "query_metrics",
+   "input": {
+    "service": "recommendation-service"
+   },
+   "output": {
+    "series": [
+     {
+      "cpu_pct": 48,
+      "service": "recommendation-service",
+      "timestamp": "2026-07-07T13:00:00Z",
+      "memory_pct": 80,
+      "error_rate_pct": 0.1,
+      "latency_p95_ms": 240,
+      "request_rate_rps": 95
+     },
+     {
+      "cpu_pct": 49,
+      "service": "recommendation-service",
+      "timestamp": "2026-07-07T13:20:00Z",
+      "memory_pct": 83,
+      "error_rate_pct": 0.1,
+      "latency_p95_ms": 250,
+      "request_rate_rps": 96
+     },
+     {
+      "cpu_pct": 51,
+      "service": "recommendation-service",
+      "timestamp": "2026-07-07T13:40:00Z",
+      "memory_pct": 85,
+      "error_rate_pct": 0.2,
+      "latency_p95_ms": 265,
+      "request_rate_rps": 95
+     },
+     {
+      "cpu_pct": 53,
+      "service": "recommendation-service",
+      "timestamp": "2026-07-07T14:00:00Z",
+      "memory_pct": 88,
+      "error_rate_pct": 0.2,
+      "latency_p95_ms": 290,
+      "request_rate_rps": 96
+     },
+     {
+      "cpu_pct": 56,
+      "service": "recommendation-service",
+      "timestamp": "2026-07-07T14:20:00Z",
+      "memory_pct": 90,
+      "error_rate_pct": 0.3,
+      "latency_p95_ms": 330,
+      "request_rate_rps": 95
+     },
+     {
+      "cpu_pct": 58,
+      "service": "recommendation-service",
+      "timestamp": "2026-07-07T14:30:00Z",
+      "memory_pct": 91,
+      "error_rate_pct": 0.3,
+      "latency_p95_ms": 360,
+      "request_rate_rps": 96
+     }
+    ],
+    "window": {
+     "to": "2026-07-07T14:30:00Z",
+     "from": "2026-07-07T13:00:00Z"
+    },
+    "service": "recommendation-service",
+    "summary": {
+     "cpu_pct": {
+      "current": 55.67,
+      "baseline": 49.33,
+      "delta_pct": 12.8
+     },
+     "memory_pct": {
+      "current": 89.67,
+      "baseline": 82.67,
+      "delta_pct": 8.5
+     },
+     "error_rate_pct": {
+      "current": 0.27,
+      "baseline": 0.13,
+      "delta_pct": 100.0
+     },
+     "latency_p95_ms": {
+      "current": 326.67,
+      "baseline": 251.67,
+      "delta_pct": 29.8
+     },
+     "request_rate_rps": {
+      "current": 95.67,
+      "baseline": 95.33,
+      "delta_pct": 0.3
+     }
+    }
+   },
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "created_at": "2026-12-26T02:33:14.427249+00:00"
+  },
+  {
+   "id": "6622e6d7-d075-4d6a-8212-3d2b6dadbfdd",
+   "run_id": "761beefd-0d0c-4160-a269-d0a55122aee6",
+   "seq": 3,
+   "step_type": "tool_call",
+   "name": "search_logs",
+   "input": {
+    "level": "ERROR",
+    "service": "recommendation-service"
+   },
+   "output": {
+    "value": []
+   },
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "created_at": "2026-12-26T02:33:14.430273+00:00"
+  },
+  {
+   "id": "338f198a-9e56-4352-8551-79910a82e7e0",
+   "run_id": "9c2a6500-36fd-4dc3-a671-a315b8b32801",
+   "seq": 3,
+   "step_type": "tool_call",
+   "name": "search_logs",
+   "input": {
+    "level": "ERROR",
+    "service": "search-service"
+   },
+   "output": {
+    "value": [
+     {
+      "level": "ERROR",
+      "logger": "search.api.search",
+      "message": "GET /api/search -> 504 upstream timeout after 3000ms, query='summer dress'",
+      "service": "search-service",
+      "trace_id": "tr-66e803",
+      "timestamp": "2026-07-07T14:08:11Z"
+     }
+    ]
+   },
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "created_at": "2026-12-26T02:33:14.430151+00:00"
+  },
+  {
+   "id": "11b77b33-26d0-4adc-a10e-5025f53403ab",
+   "run_id": "761beefd-0d0c-4160-a269-d0a55122aee6",
+   "seq": 4,
+   "step_type": "tool_call",
+   "name": "get_recent_commits",
+   "input": {
+    "service": "recommendation-service"
+   },
+   "output": {
+    "value": [
+     {
+      "sha": "77c3ab6f21e9",
+      "files": [
+       "reco/serving/embedding_cache.py"
+      ],
+      "author": "sofia.nguyen",
+      "message": "Cache user embeddings in-process to cut feature-store reads",
+      "service": "recommendation-service",
+      "additions": 64,
+      "deletions": 3,
+      "timestamp": "2026-07-07T08:20:51Z",
+      "diff_summary": "Added module-level dict caching user embedding tensors keyed by user_id. No eviction policy yet (TODO)."
+     },
+     {
+      "sha": "58ab34e7f90d",
+      "files": [
+       "docker/base/Dockerfile"
+      ],
+      "author": "ci-bot",
+      "message": "Update base image to python:3.12.6-slim across services",
+      "service": "platform",
+      "additions": 2,
+      "deletions": 2,
+      "timestamp": "2026-07-07T07:00:12Z",
+      "diff_summary": "Routine weekly base-image refresh; patch-level Python bump."
+     },
+     {
+      "sha": "f6e2078c13da",
+      "files": [
+       "reco/serving/batcher.py"
+      ],
+      "author": "sofia.nguyen",
+      "message": "Raise recommendation batch size 32 -> 64 for GPU utilization",
+      "service": "recommendation-service",
+      "additions": 3,
+      "deletions": 3,
+      "timestamp": "2026-07-04T10:15:33Z",
+      "diff_summary": "Doubles inference batch size; memory profile validated in staging."
+     }
+    ]
+   },
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "created_at": "2026-12-26T02:33:14.432263+00:00"
+  },
+  {
+   "id": "19717ee6-21d4-4449-9085-bd889bec5c6c",
+   "run_id": "9c2a6500-36fd-4dc3-a671-a315b8b32801",
+   "seq": 4,
+   "step_type": "tool_call",
+   "name": "get_recent_commits",
+   "input": {
+    "service": "search-service"
+   },
+   "output": {
+    "value": [
+     {
+      "sha": "12dfe08a94bc",
+      "files": [
+       "search/query/parser.py",
+       "search/query/synonyms.py"
+      ],
+      "author": "leo.martins",
+      "message": "Enable synonym expansion in query parser",
+      "service": "search-service",
+      "additions": 122,
+      "deletions": 4,
+      "timestamp": "2026-07-07T09:55:38Z",
+      "diff_summary": "Query parser now expands each token against the synonym dictionary before hitting Elasticsearch; no cap on expanded term count."
+     },
+     {
+      "sha": "58ab34e7f90d",
+      "files": [
+       "docker/base/Dockerfile"
+      ],
+      "author": "ci-bot",
+      "message": "Update base image to python:3.12.6-slim across services",
+      "service": "platform",
+      "additions": 2,
+      "deletions": 2,
+      "timestamp": "2026-07-07T07:00:12Z",
+      "diff_summary": "Routine weekly base-image refresh; patch-level Python bump."
+     },
+     {
+      "sha": "cd94f1a2b380",
+      "files": [
+       "docs/search-query-parser.md"
+      ],
+      "author": "leo.martins",
+      "message": "Add docs for query parser configuration",
+      "service": "search-service",
+      "additions": 88,
+      "deletions": 0,
+      "timestamp": "2026-07-05T17:22:45Z",
+      "diff_summary": "Documentation only."
+     }
+    ]
+   },
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "created_at": "2026-12-26T02:33:14.432372+00:00"
+  },
+  {
+   "id": "1e52fe50-cbe8-43c4-a06e-d1949e40723a",
+   "run_id": "ce4c5ed8-bf79-4bf6-bdd9-8c879bc4c54f",
+   "seq": 3,
+   "step_type": "tool_call",
+   "name": "search_logs",
+   "input": {
+    "level": "ERROR",
+    "service": "checkout-service"
+   },
+   "output": {
+    "value": [
+     {
+      "level": "ERROR",
+      "logger": "checkout.clients.payment_gateway",
+      "message": "PaymentGatewayTimeout: authorize() exceeded 2000ms deadline (attempt 1/3), order_id=ord-559182",
+      "service": "checkout-service",
+      "trace_id": "tr-8842a1",
+      "timestamp": "2026-07-07T13:36:12Z"
+     },
+     {
+      "level": "ERROR",
+      "logger": "checkout.clients.payment_gateway",
+      "message": "PaymentGatewayTimeout: authorize() exceeded 2000ms deadline (attempt 2/3), order_id=ord-559182",
+      "service": "checkout-service",
+      "trace_id": "tr-8842a1",
+      "timestamp": "2026-07-07T13:36:14Z"
+     },
+     {
+      "level": "ERROR",
+      "logger": "checkout.clients.payment_gateway",
+      "message": "PaymentGatewayTimeout: authorize() exceeded 2000ms deadline (attempt 3/3), giving up, order_id=ord-559182",
+      "service": "checkout-service",
+      "trace_id": "tr-8842a1",
+      "timestamp": "2026-07-07T13:36:16Z"
+     },
+     {
+      "level": "ERROR",
+      "logger": "checkout.api.confirm",
+      "message": "POST /api/checkout/confirm -> 502 payment authorization failed after retries, order_id=ord-559182",
+      "service": "checkout-service",
+      "trace_id": "tr-8842a1",
+      "timestamp": "2026-07-07T13:36:16Z"
+     },
+     {
+      "level": "ERROR",
+      "logger": "checkout.api.confirm",
+      "message": "POST /api/checkout/confirm -> 502 payment authorization failed after retries, order_id=ord-559347",
+      "service": "checkout-service",
+      "trace_id": "tr-93aa07",
+      "timestamp": "2026-07-07T13:45:07Z"
+     },
+     {
+      "level": "ERROR",
+      "logger": "checkout.clients.payment_gateway",
+      "message": "PaymentGatewayTimeout: authorize() exceeded 2000ms deadline (attempt 3/3), giving up, order_id=ord-560021",
+      "service": "checkout-service",
+      "trace_id": "tr-97be55",
+      "timestamp": "2026-07-07T13:58:44Z"
+     },
+     {
+      "level": "ERROR",
+      "logger": "checkout.api.confirm",
+      "message": "POST /api/checkout/confirm -> 502 payment authorization failed after retries, order_id=ord-560198",
+      "service": "checkout-service",
+      "trace_id": "tr-99d2c8",
+      "timestamp": "2026-07-07T14:01:19Z"
+     }
+    ]
+   },
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "created_at": "2026-12-26T02:33:14.712584+00:00"
+  },
+  {
+   "id": "288bebb5-da0d-4866-a15f-1a08eba9bb4f",
+   "run_id": "ce4c5ed8-bf79-4bf6-bdd9-8c879bc4c54f",
+   "seq": 1,
+   "step_type": "llm_call",
+   "name": "triage_agent",
+   "input": {
+    "iteration": 0
+   },
+   "output": {
+    "content": [
+     {
+      "id": "call_6810174385951404548",
+      "name": "get_recent_commits",
+      "type": "tool_use",
+      "input": {
+       "service": "checkout-service"
+      }
+     },
+     {
+      "id": "call_6810174385951404743",
+      "name": "search_logs",
+      "type": "tool_use",
+      "input": {
+       "level": "ERROR",
+       "service": "checkout-service"
+      }
+     },
+     {
+      "id": "call_6810174385951404938",
+      "name": "query_metrics",
+      "type": "tool_use",
+      "input": {
+       "service": "checkout-service"
+      }
+     },
+     {
+      "id": "call_6810174385951405133",
+      "name": "retrieve_runbook",
+      "type": "tool_use",
+      "input": {
+       "query": "HighErrorRate 5xx checkout-service POST /api/checkout/confirm"
+      }
+     },
+     {
+      "id": "call_6810174385951405328",
+      "name": "find_similar_incidents",
+      "type": "tool_use",
+      "input": {
+       "service": "checkout-service",
+       "alertname": "HighErrorRate"
+      }
+     },
+     {
+      "id": "call_6810174385951405523",
+      "name": "rank_likely_commits",
+      "type": "tool_use",
+      "input": {
+       "service": "checkout-service",
+       "incident_started_at": "2026-07-07T14:02:00+00:00"
+      }
+     },
+     {
+      "id": "call_6810174385951405718",
+      "name": "predict_severity",
+      "type": "tool_use",
+      "input": {
+       "cpu_pct": 45,
+       "service": "checkout-service",
+       "alertname": "HighErrorRate",
+       "memory_pct": 60,
+       "error_rate_pct": 12.4,
+       "latency_p95_ms": 450,
+       "request_rate_rps": 150,
+       "deploy_within_hour": true
+      }
+     }
+    ],
+    "stop_reason": "tool_use"
+   },
+   "tokens_in": 960,
+   "tokens_out": 260,
+   "created_at": "2026-12-26T02:33:14.665568+00:00"
+  },
+  {
+   "id": "0cce3fd1-b2e2-4ade-8855-cf854d9f326b",
+   "run_id": "64ab254a-3140-4ff6-9cfd-a0cae5900342",
+   "seq": 1,
+   "step_type": "llm_call",
+   "name": "triage_agent",
+   "input": {
+    "iteration": 0
+   },
+   "output": {
+    "content": [
+     {
+      "id": "call_11823095424643983953",
+      "name": "query_metrics",
+      "type": "tool_use",
+      "input": {
+       "service": "orders-service"
+      }
+     },
+     {
+      "id": "call_11823095424643983980",
+      "name": "get_recent_commits",
+      "type": "tool_use",
+      "input": {
+       "service": "orders-service"
+      }
+     },
+     {
+      "id": "call_11823095424643984007",
+      "name": "search_logs",
+      "type": "tool_use",
+      "input": {
+       "level": "ERROR",
+       "service": "orders-service"
+      }
+     },
+     {
+      "id": "call_11823095424643984034",
+      "name": "retrieve_runbook",
+      "type": "tool_use",
+      "input": {
+       "query": "DBConnectionPoolExhausted orders-service connection pool exhausted zero idle"
+      }
+     },
+     {
+      "id": "call_11823095424643984061",
+      "name": "find_similar_incidents",
+      "type": "tool_use",
+      "input": {
+       "service": "orders-service",
+       "alertname": "DBConnectionPoolExhausted"
+      }
+     },
+     {
+      "id": "call_11823095424643984088",
+      "name": "predict_severity",
+      "type": "tool_use",
+      "input": {
+       "cpu_pct": 45,
+       "service": "orders-service",
+       "alertname": "DBConnectionPoolExhausted",
+       "memory_pct": 68,
+       "error_rate_pct": 12.5,
+       "latency_p95_ms": 4500,
+       "request_rate_rps": 120,
+       "deploy_within_hour": true
+      }
+     },
+     {
+      "id": "call_11823095424643984115",
+      "name": "rank_likely_commits",
+      "type": "tool_use",
+      "input": {
+       "service": "orders-service",
+       "incident_started_at": "2026-07-07T14:20:00+00:00"
+      }
+     }
+    ],
+    "stop_reason": "tool_use"
+   },
+   "tokens_in": 948,
+   "tokens_out": 265,
+   "created_at": "2026-12-26T02:33:14.710221+00:00"
+  },
+  {
+   "id": "5286af4a-04b0-476d-a353-573834372804",
+   "run_id": "ce4c5ed8-bf79-4bf6-bdd9-8c879bc4c54f",
+   "seq": 4,
+   "step_type": "tool_call",
+   "name": "query_metrics",
+   "input": {
+    "service": "checkout-service"
+   },
+   "output": {
+    "series": [
+     {
+      "cpu_pct": 41,
+      "service": "checkout-service",
+      "timestamp": "2026-07-07T13:00:00Z",
+      "memory_pct": 58,
+      "error_rate_pct": 0.4,
+      "latency_p95_ms": 380,
+      "request_rate_rps": 120
+     },
+     {
+      "cpu_pct": 42,
+      "service": "checkout-service",
+      "timestamp": "2026-07-07T13:10:00Z",
+      "memory_pct": 58,
+      "error_rate_pct": 0.5,
+      "latency_p95_ms": 395,
+      "request_rate_rps": 124
+     },
+     {
+      "cpu_pct": 44,
+      "service": "checkout-service",
+      "timestamp": "2026-07-07T13:20:00Z",
+      "memory_pct": 59,
+      "error_rate_pct": 0.6,
+      "latency_p95_ms": 410,
+      "request_rate_rps": 126
+     },
+     {
+      "cpu_pct": 47,
+      "service": "checkout-service",
+      "timestamp": "2026-07-07T13:30:00Z",
+      "memory_pct": 59,
+      "error_rate_pct": 1.1,
+      "latency_p95_ms": 620,
+      "request_rate_rps": 125
+     },
+     {
+      "cpu_pct": 55,
+      "service": "checkout-service",
+      "timestamp": "2026-07-07T13:35:00Z",
+      "memory_pct": 60,
+      "error_rate_pct": 3.8,
+      "latency_p95_ms": 1450,
+      "request_rate_rps": 127
+     },
+     {
+      "cpu_pct": 63,
+      "service": "checkout-service",
+      "timestamp": "2026-07-07T13:40:00Z",
+      "memory_pct": 61,
+      "error_rate_pct": 6.9,
+      "latency_p95_ms": 1980,
+      "request_rate_rps": 131
+     },
+     {
+      "cpu_pct": 68,
+      "service": "checkout-service",
+      "timestamp": "2026-07-07T13:45:00Z",
+      "memory_pct": 61,
+      "error_rate_pct": 8.7,
+      "latency_p95_ms": 2050,
+      "request_rate_rps": 138
+     },
+     {
+      "cpu_pct": 72,
+      "service": "checkout-service",
+      "timestamp": "2026-07-07T13:50:00Z",
+      "memory_pct": 62,
+      "error_rate_pct": 10.2,
+      "latency_p95_ms": 2110,
+      "request_rate_rps": 146
+     },
+     {
+      "cpu_pct": 75,
+      "service": "checkout-service",
+      "timestamp": "2026-07-07T13:55:00Z",
+      "memory_pct": 62,
+      "error_rate_pct": 11.5,
+      "latency_p95_ms": 2160,
+      "request_rate_rps": 151
+     },
+     {
+      "cpu_pct": 78,
+      "service": "checkout-service",
+      "timestamp": "2026-07-07T14:00:00Z",
+      "memory_pct": 63,
+      "error_rate_pct": 12.4,
+      "latency_p95_ms": 2190,
+      "request_rate_rps": 155
+     },
+     {
+      "cpu_pct": 79,
+      "service": "checkout-service",
+      "timestamp": "2026-07-07T14:05:00Z",
+      "memory_pct": 63,
+      "error_rate_pct": 12.6,
+      "latency_p95_ms": 2200,
+      "request_rate_rps": 157
+     }
+    ],
+    "window": {
+     "to": "2026-07-07T14:05:00Z",
+     "from": "2026-07-07T13:00:00Z"
+    },
+    "service": "checkout-service",
+    "summary": {
+     "cpu_pct": {
+      "current": 77.33,
+      "baseline": 42.33,
+      "delta_pct": 82.7
+     },
+     "memory_pct": {
+      "current": 62.67,
+      "baseline": 58.33,
+      "delta_pct": 7.4
+     },
+     "error_rate_pct": {
+      "current": 12.17,
+      "baseline": 0.5,
+      "delta_pct": 2333.3
+     },
+     "latency_p95_ms": {
+      "current": 2183.33,
+      "baseline": 395.0,
+      "delta_pct": 452.7
+     },
+     "request_rate_rps": {
+      "current": 154.33,
+      "baseline": 123.33,
+      "delta_pct": 25.1
+     }
+    }
+   },
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "created_at": "2026-12-26T02:33:14.748564+00:00"
+  },
+  {
+   "id": "88b564a9-a410-4f33-9bbe-1bb10866dc87",
+   "run_id": "64ab254a-3140-4ff6-9cfd-a0cae5900342",
+   "seq": 4,
+   "step_type": "tool_call",
+   "name": "search_logs",
+   "input": {
+    "level": "ERROR",
+    "service": "orders-service"
+   },
+   "output": {
+    "value": [
+     {
+      "level": "ERROR",
+      "logger": "orders.db.pool",
+      "message": "TimeoutError: could not acquire connection from pool within 10s (size=5, overflow=0)",
+      "service": "orders-service",
+      "trace_id": "tr-74b901",
+      "timestamp": "2026-07-07T13:48:33Z"
+     },
+     {
+      "level": "ERROR",
+      "logger": "orders.api.create",
+      "message": "POST /api/orders -> 503 database connection unavailable",
+      "service": "orders-service",
+      "trace_id": "tr-79cc12",
+      "timestamp": "2026-07-07T14:15:41Z"
+     }
+    ]
+   },
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "created_at": "2026-12-26T02:33:14.754371+00:00"
+  },
+  {
+   "id": "fb8547b1-fc8e-4da9-a4c0-cbcdcd689e23",
+   "run_id": "761beefd-0d0c-4160-a269-d0a55122aee6",
+   "seq": 6,
+   "step_type": "tool_call",
+   "name": "find_similar_incidents",
+   "input": {
+    "service": "recommendation-service",
+    "alertname": "HighMemoryUsage"
+   },
+   "output": {
+    "value": [
+     {
+      "service": "recommendation-service",
+      "summary": "In-process cache without eviction grew until OOM kill",
+      "severity": "warning",
+      "alertname": "HighMemoryUsage",
+      "root_cause": "memory_leak",
+      "deploy_within_hour": true,
+      "time_to_resolve_min": 120
+     },
+     {
+      "service": "recommendation-service",
+      "summary": "Tensor references retained across batches leaked GPU-pinned host memory",
+      "severity": "warning",
+      "alertname": "HighMemoryUsage",
+      "root_cause": "memory_leak",
+      "deploy_within_hour": false,
+      "time_to_resolve_min": 180
+     },
+     {
+      "service": "checkout-service",
+      "summary": "Session objects pinned by analytics middleware never released",
+      "severity": "warning",
+      "alertname": "HighMemoryUsage",
+      "root_cause": "memory_leak",
+      "deploy_within_hour": false,
+      "time_to_resolve_min": 150
+     },
+     {
+      "service": "search-service",
+      "summary": "Synonym dictionary reloaded per request instead of at startup",
+      "severity": "warning",
+      "alertname": "HighMemoryUsage",
+      "root_cause": "memory_leak",
+      "deploy_within_hour": true,
+      "time_to_resolve_min": 90
+     },
+     {
+      "service": "orders-service",
+      "summary": "ORM identity map retained every order row processed by nightly job",
+      "severity": "warning",
+      "alertname": "HighMemoryUsage",
+      "root_cause": "memory_leak",
+      "deploy_within_hour": false,
+      "time_to_resolve_min": 140
+     }
+    ]
+   },
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "created_at": "2026-12-26T02:33:20.805795+00:00"
+  },
+  {
+   "id": "b2e075f5-1219-4ebf-8a1c-095916cd9be2",
+   "run_id": "9c2a6500-36fd-4dc3-a671-a315b8b32801",
+   "seq": 5,
+   "step_type": "tool_call",
+   "name": "retrieve_runbook",
+   "input": {
+    "query": "HighLatencyP95 search-service p95 latency GET /api/search 2400ms"
+   },
+   "output": {
+    "content": "# Runbook: High p95 Latency\n\n**Applies to alerts:** HighLatencyP95\n\n## Symptoms\n- p95 latency above SLO threshold for 10+ minutes while error rate stays low-to-moderate.\n- CPU often climbs with latency; request rate may be flat (code regression) or elevated (traffic-driven).\n\n## Triage\n1. Determine whether latency rose gradually (data growth, cache decay, traffic ramp) or as a step change (deploy, config flip).\n2. Check recent commits for changes to query construction, serialization, fan-out, or anything that multiplies downstream work per request.\n3. Inspect downstream dependencies (database, search cluster, external APIs) \u2014 is the slowness local or inherited?\n4. Look for slow-query or long-span warnings in logs; note payload/clause sizes if the service builds dynamic queries.\n\n## Mitigation\n- **Step change after deploy:** roll back the deploy.\n- **Query amplification (e.g. unbounded expansion, N+1):** cap the expansion/fan-out via config if available, else roll back.\n- **Traffic-driven:** scale out replicas, verify autoscaler thresholds, and enable rate limiting for abusive clients.\n- **Downstream-driven:** shift to cached/fallback responses where supported and escalate to the downstream owner.\n\n## Escalation\n- Escalate to the owning team if p95 exceeds 3x SLO or timeouts start converting latency into 5xx errors.\n\n## Verification\n- p95 back under threshold for 15 minutes at normal traffic.\n",
+    "runbook": "high-latency.md",
+    "retriever": "chroma/all-MiniLM-L6-v2",
+    "match_score": 0.5893,
+    "matched_sections": [
+     {
+      "score": 0.5893,
+      "source": "high-latency.md",
+      "excerpt": "Runbook: High p95 Latency\nTriage\n1. Determine whether latency rose gradually (data growth, cache decay, traffic ramp) or as a step change (deploy, config flip).\n2. Check recent commits for changes to query construction, serialization, fan-out, or anything that multiplies downstream work per request.\n3. Inspect downstream dependencies (database, search cluster, external APIs) \u2014 is the slowness loca",
+      "section": "Triage"
+     },
+     {
+      "score": 0.5627,
+      "source": "high-latency.md",
+      "excerpt": "Runbook: High p95 Latency\nVerification\n- p95 back under threshold for 15 minutes at normal traffic.",
+      "section": "Verification"
+     },
+     {
+      "score": 0.4651,
+      "source": "high-latency.md",
+      "excerpt": "Runbook: High p95 Latency\n\n**Applies to alerts:** HighLatencyP95",
+      "section": ""
+     },
+     {
+      "score": 0.4644,
+      "source": "high-latency.md",
+      "excerpt": "Runbook: High p95 Latency\nSymptoms\n- p95 latency above SLO threshold for 10+ minutes while error rate stays low-to-moderate.\n- CPU often climbs with latency; request rate may be flat (code regression) or elevated (traffic-driven).",
+      "section": "Symptoms"
+     }
+    ]
+   },
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "created_at": "2026-12-26T02:33:21.772939+00:00"
+  },
+  {
+   "id": "6d7a854e-8b6b-4f66-a45b-50a2ba7e4cb9",
+   "run_id": "9c2a6500-36fd-4dc3-a671-a315b8b32801",
+   "seq": 7,
+   "step_type": "tool_call",
+   "name": "predict_severity",
+   "input": {
+    "cpu_pct": 45,
+    "service": "search-service",
+    "alertname": "HighLatencyP95",
+    "memory_pct": 62,
+    "error_rate_pct": 0.1,
+    "latency_p95_ms": 2400,
+    "request_rate_rps": 120,
+    "deploy_within_hour": true
+   },
+   "output": {
+    "method": "ml/hist-gradient-boosting-v1",
+    "service": "search-service",
+    "severity": "medium",
+    "alertname": "HighLatencyP95",
+    "probabilities": {
+     "low": 0.004,
+     "high": 0.199,
+     "medium": 0.797,
+     "critical": 0.0
+    },
+    "imputed_features": [],
+    "model_test_accuracy": 0.8693
+   },
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "created_at": "2026-12-26T02:33:21.833106+00:00"
+  },
+  {
+   "id": "a30f5367-3fd8-49f2-aa16-efaf1eab804a",
+   "run_id": "ce4c5ed8-bf79-4bf6-bdd9-8c879bc4c54f",
+   "seq": 2,
+   "step_type": "tool_call",
+   "name": "get_recent_commits",
+   "input": {
+    "service": "checkout-service"
+   },
+   "output": {
+    "value": [
+     {
+      "sha": "9f2c41ab7e03",
+      "files": [
+       "checkout/clients/payment_gateway.py",
+       "checkout/config/timeouts.py"
+      ],
+      "author": "maya.okafor",
+      "message": "Tighten payment gateway timeout from 5s to 2s and add retry wrapper",
+      "service": "checkout-service",
+      "additions": 48,
+      "deletions": 12,
+      "timestamp": "2026-07-07T13:12:44Z",
+      "diff_summary": "Reduced PAYMENT_GATEWAY_TIMEOUT_MS from 5000 to 2000 and wrapped authorize() in a 3-attempt retry with no backoff."
+     },
+     {
+      "sha": "4b8e19d3c5f7",
+      "files": [
+       "checkout/api/confirm.py",
+       "checkout/logging.py"
+      ],
+      "author": "dan.velasquez",
+      "message": "Add structured logging for checkout confirmation flow",
+      "service": "checkout-service",
+      "additions": 35,
+      "deletions": 8,
+      "timestamp": "2026-07-07T11:47:02Z",
+      "diff_summary": "Added trace-id propagation and JSON log fields to POST /api/checkout/confirm handlers. No behavioral change."
+     },
+     {
+      "sha": "58ab34e7f90d",
+      "files": [
+       "docker/base/Dockerfile"
+      ],
+      "author": "ci-bot",
+      "message": "Update base image to python:3.12.6-slim across services",
+      "service": "platform",
+      "additions": 2,
+      "deletions": 2,
+      "timestamp": "2026-07-07T07:00:12Z",
+      "diff_summary": "Routine weekly base-image refresh; patch-level Python bump."
+     },
+     {
+      "sha": "a05d92c8471f",
+      "files": [
+       "checkout/requirements.txt"
+      ],
+      "author": "maya.okafor",
+      "message": "Bump stripe client library 9.4.1 -> 9.5.0",
+      "service": "checkout-service",
+      "additions": 1,
+      "deletions": 1,
+      "timestamp": "2026-07-06T16:03:27Z",
+      "diff_summary": "Routine dependency bump; changelog lists only webhook signature helper additions."
+     }
+    ]
+   },
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "created_at": "2026-12-26T02:33:14.710812+00:00"
+  },
+  {
+   "id": "0449ed92-f663-4663-8904-d6a95682f078",
+   "run_id": "64ab254a-3140-4ff6-9cfd-a0cae5900342",
+   "seq": 3,
+   "step_type": "tool_call",
+   "name": "get_recent_commits",
+   "input": {
+    "service": "orders-service"
+   },
+   "output": {
+    "value": [
+     {
+      "sha": "e71a5cd90b26",
+      "files": [
+       "orders/db/pool.py",
+       "orders/config/database.yaml"
+      ],
+      "author": "priya.raman",
+      "message": "Reduce DB pool max size from 20 to 5 to cut idle connections on RDS",
+      "service": "orders-service",
+      "additions": 6,
+      "deletions": 6,
+      "timestamp": "2026-07-07T12:30:15Z",
+      "diff_summary": "Lowered SQLAlchemy pool_size from 20 to 5 and max_overflow from 10 to 0 to reduce RDS connection pressure."
+     },
+     {
+      "sha": "58ab34e7f90d",
+      "files": [
+       "docker/base/Dockerfile"
+      ],
+      "author": "ci-bot",
+      "message": "Update base image to python:3.12.6-slim across services",
+      "service": "platform",
+      "additions": 2,
+      "deletions": 2,
+      "timestamp": "2026-07-07T07:00:12Z",
+      "diff_summary": "Routine weekly base-image refresh; patch-level Python bump."
+     },
+     {
+      "sha": "3c6f10b5d8e2",
+      "files": [
+       "tests/integration/test_order_cancellation.py"
+      ],
+      "author": "dan.velasquez",
+      "message": "Fix flaky test_order_cancellation integration test",
+      "service": "orders-service",
+      "additions": 14,
+      "deletions": 9,
+      "timestamp": "2026-07-06T14:41:09Z",
+      "diff_summary": "Replaced sleep-based wait with polling assertion. Test-only change."
+     }
+    ]
+   },
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "created_at": "2026-12-26T02:33:14.749867+00:00"
+  },
+  {
+   "id": "7d3e9241-0cf6-42bf-b54d-08e6ac60432c",
+   "run_id": "761beefd-0d0c-4160-a269-d0a55122aee6",
+   "seq": 7,
+   "step_type": "tool_call",
+   "name": "predict_severity",
+   "input": {
+    "cpu_pct": 35,
+    "service": "recommendation-service",
+    "alertname": "HighMemoryUsage",
+    "memory_pct": 91,
+    "error_rate_pct": 0.2,
+    "latency_p95_ms": 140,
+    "request_rate_rps": 120,
+    "deploy_within_hour": true
+   },
+   "output": {
+    "method": "ml/hist-gradient-boosting-v1",
+    "service": "recommendation-service",
+    "severity": "low",
+    "alertname": "HighMemoryUsage",
+    "probabilities": {
+     "low": 1.0,
+     "high": 0.0,
+     "medium": 0.0,
+     "critical": 0.0
+    },
+    "imputed_features": [],
+    "model_test_accuracy": 0.8693
+   },
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "created_at": "2026-12-26T02:33:21.772689+00:00"
+  },
+  {
+   "id": "8150cea8-e4ed-4654-8bdd-51cb102651da",
+   "run_id": "ce4c5ed8-bf79-4bf6-bdd9-8c879bc4c54f",
+   "seq": 6,
+   "step_type": "tool_call",
+   "name": "find_similar_incidents",
+   "input": {
+    "service": "checkout-service",
+    "alertname": "HighErrorRate"
+   },
+   "output": {
+    "value": [
+     {
+      "service": "checkout-service",
+      "summary": "Payment retry logic deployed without backoff caused gateway throttling",
+      "severity": "critical",
+      "alertname": "HighErrorRate",
+      "root_cause": "bad_deploy",
+      "deploy_within_hour": true,
+      "time_to_resolve_min": 42
+     },
+     {
+      "service": "checkout-service",
+      "summary": "Null pointer in new discount code path returned 500s on 15% of checkouts",
+      "severity": "critical",
+      "alertname": "HighErrorRate",
+      "root_cause": "bad_deploy",
+      "deploy_within_hour": true,
+      "time_to_resolve_min": 55
+     },
+     {
+      "service": "checkout-service",
+      "summary": "Payment gateway provider had elevated latency in us-east-1",
+      "severity": "warning",
+      "alertname": "HighErrorRate",
+      "root_cause": "upstream_dependency",
+      "deploy_within_hour": false,
+      "time_to_resolve_min": 25
+     },
+     {
+      "service": "checkout-service",
+      "summary": "Tightened timeout below upstream p50 triggered retry storm",
+      "severity": "critical",
+      "alertname": "HighErrorRate",
+      "root_cause": "bad_deploy",
+      "deploy_within_hour": true,
+      "time_to_resolve_min": 44
+     },
+     {
+      "service": "orders-service",
+      "summary": "Migration locked orders table during peak; writes timed out",
+      "severity": "critical",
+      "alertname": "HighErrorRate",
+      "root_cause": "bad_deploy",
+      "deploy_within_hour": true,
+      "time_to_resolve_min": 48
+     }
+    ]
+   },
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "created_at": "2026-12-26T02:33:21.781965+00:00"
+  },
+  {
+   "id": "045e628f-6425-4076-af4b-59eae8cc5b09",
+   "run_id": "64ab254a-3140-4ff6-9cfd-a0cae5900342",
+   "seq": 8,
+   "step_type": "tool_call",
+   "name": "rank_likely_commits",
+   "input": {
+    "service": "orders-service",
+    "incident_started_at": "2026-07-07T14:20:00+00:00"
+   },
+   "output": {
+    "value": [
+     {
+      "sha": "e71a5cd90b26",
+      "score": 7.0,
+      "message": "Reduce DB pool max size from 20 to 5 to cut idle connections on RDS",
+      "reasons": [
+       "deployed 1.8h before incident",
+       "touches the alerting service directly",
+       "risky change markers: pool, connection"
+      ],
+      "service": "orders-service",
+      "timestamp": "2026-07-07T12:30:15Z"
+     },
+     {
+      "sha": "3c6f10b5d8e2",
+      "score": 1.0,
+      "message": "Fix flaky test_order_cancellation integration test",
+      "reasons": [
+       "deployed 23.6h before incident",
+       "touches the alerting service directly",
+       "docs/test-only change"
+      ],
+      "service": "orders-service",
+      "timestamp": "2026-07-06T14:41:09Z"
+     },
+     {
+      "sha": "58ab34e7f90d",
+      "score": 1.0,
+      "message": "Update base image to python:3.12.6-slim across services",
+      "reasons": [
+       "deployed 7.3h before incident"
+      ],
+      "service": "platform",
+      "timestamp": "2026-07-07T07:00:12Z"
+     }
+    ]
+   },
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "created_at": "2026-12-26T02:33:21.865107+00:00"
+  },
+  {
+   "id": "81492b34-fd63-4c33-bfef-df388588d7da",
+   "run_id": "64ab254a-3140-4ff6-9cfd-a0cae5900342",
+   "seq": 11,
+   "step_type": "notification",
+   "name": "post_slack_message",
+   "input": {
+    "kind": "incident_opened",
+    "channel": "#incidents"
+   },
+   "output": {
+    "delivered": true,
+    "transport": "mock",
+    "message_id": "3057eb97-0c41-489a-a586-3f1ee355db19"
+   },
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "created_at": "2026-12-26T02:33:24.568218+00:00"
+  },
+  {
+   "id": "dcf1470d-adcc-4e17-8630-950eb31f4ea2",
+   "run_id": "64ab254a-3140-4ff6-9cfd-a0cae5900342",
+   "seq": 2,
+   "step_type": "tool_call",
+   "name": "query_metrics",
+   "input": {
+    "service": "orders-service"
+   },
+   "output": {
+    "series": [
+     {
+      "cpu_pct": 35,
+      "service": "orders-service",
+      "timestamp": "2026-07-07T13:00:00Z",
+      "memory_pct": 52,
+      "error_rate_pct": 0.3,
+      "latency_p95_ms": 150,
+      "request_rate_rps": 60
+     },
+     {
+      "cpu_pct": 36,
+      "service": "orders-service",
+      "timestamp": "2026-07-07T13:10:00Z",
+      "memory_pct": 52,
+      "error_rate_pct": 0.4,
+      "latency_p95_ms": 180,
+      "request_rate_rps": 61
+     },
+     {
+      "cpu_pct": 37,
+      "service": "orders-service",
+      "timestamp": "2026-07-07T13:20:00Z",
+      "memory_pct": 53,
+      "error_rate_pct": 0.9,
+      "latency_p95_ms": 650,
+      "request_rate_rps": 62
+     },
+     {
+      "cpu_pct": 37,
+      "service": "orders-service",
+      "timestamp": "2026-07-07T13:30:00Z",
+      "memory_pct": 53,
+      "error_rate_pct": 1.6,
+      "latency_p95_ms": 1200,
+      "request_rate_rps": 63
+     },
+     {
+      "cpu_pct": 38,
+      "service": "orders-service",
+      "timestamp": "2026-07-07T13:40:00Z",
+      "memory_pct": 53,
+      "error_rate_pct": 2.8,
+      "latency_p95_ms": 2900,
+      "request_rate_rps": 63
+     },
+     {
+      "cpu_pct": 38,
+      "service": "orders-service",
+      "timestamp": "2026-07-07T13:50:00Z",
+      "memory_pct": 54,
+      "error_rate_pct": 4.1,
+      "latency_p95_ms": 5600,
+      "request_rate_rps": 64
+     },
+     {
+      "cpu_pct": 39,
+      "service": "orders-service",
+      "timestamp": "2026-07-07T14:00:00Z",
+      "memory_pct": 54,
+      "error_rate_pct": 5.5,
+      "latency_p95_ms": 8200,
+      "request_rate_rps": 64
+     },
+     {
+      "cpu_pct": 39,
+      "service": "orders-service",
+      "timestamp": "2026-07-07T14:10:00Z",
+      "memory_pct": 54,
+      "error_rate_pct": 7.2,
+      "latency_p95_ms": 9800,
+      "request_rate_rps": 65
+     },
+     {
+      "cpu_pct": 40,
+      "service": "orders-service",
+      "timestamp": "2026-07-07T14:20:00Z",
+      "memory_pct": 55,
+      "error_rate_pct": 8.9,
+      "latency_p95_ms": 10000,
+      "request_rate_rps": 65
+     }
+    ],
+    "window": {
+     "to": "2026-07-07T14:20:00Z",
+     "from": "2026-07-07T13:00:00Z"
+    },
+    "service": "orders-service",
+    "summary": {
+     "cpu_pct": {
+      "current": 39.33,
+      "baseline": 36.0,
+      "delta_pct": 9.3
+     },
+     "memory_pct": {
+      "current": 54.33,
+      "baseline": 52.33,
+      "delta_pct": 3.8
+     },
+     "error_rate_pct": {
+      "current": 7.2,
+      "baseline": 0.53,
+      "delta_pct": 1250.0
+     },
+     "latency_p95_ms": {
+      "current": 9333.33,
+      "baseline": 326.67,
+      "delta_pct": 2757.1
+     },
+     "request_rate_rps": {
+      "current": 64.67,
+      "baseline": 61.0,
+      "delta_pct": 6.0
+     }
+    }
+   },
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "created_at": "2026-12-26T02:33:14.744681+00:00"
+  },
+  {
+   "id": "87e3c3ab-c368-4fb5-af25-997884bf8b50",
+   "run_id": "761beefd-0d0c-4160-a269-d0a55122aee6",
+   "seq": 5,
+   "step_type": "tool_call",
+   "name": "retrieve_runbook",
+   "input": {
+    "query": "HighMemoryUsage recommendation-service memory leak OOM container limit climbing"
+   },
+   "output": {
+    "content": "# Runbook: Memory Growth / Suspected Leak\n\n**Applies to alerts:** HighMemoryUsage\n\n## Symptoms\n- Container memory climbing steadily over hours with flat traffic; GC pause times increasing.\n- Ends in OOM kill and restart if untreated \u2014 watch for a sawtooth restart pattern.\n\n## Triage\n1. Correlate the growth start time with deploys: an in-process cache or buffer added without eviction is the most common cause.\n2. Check logs for object/entry counts (cache sizes, queue depths) that grow monotonically.\n3. Confirm it is heap growth, not a legitimate working-set increase (compare traffic and batch sizes against baseline).\n4. Check downstream consumers: producers buffering in memory while a consumer lags looks identical to a leak.\n\n## Mitigation\n- **Immediate:** schedule a rolling restart before OOM to reset heap without dropping traffic. This buys time; it is not a fix.\n- **Cache without eviction:** ship a bounded cache (LRU + TTL) or disable the cache via feature flag; roll back the introducing commit if faster.\n- **Consumer lag:** scale the consumer or apply backpressure at the producer.\n\n## Escalation\n- Escalate if restarts are needed more than once per day \u2014 that cadence means the leak is fast enough to risk correlated OOM across replicas.\n\n## Verification\n- Memory stable (\u00b15%) over 6 hours at normal traffic after the fix.\n",
+    "runbook": "memory-leak.md",
+    "retriever": "chroma/all-MiniLM-L6-v2",
+    "match_score": 0.6326,
+    "matched_sections": [
+     {
+      "score": 0.6326,
+      "source": "memory-leak.md",
+      "excerpt": "Runbook: Memory Growth / Suspected Leak\nEscalation\n- Escalate if restarts are needed more than once per day \u2014 that cadence means the leak is fast enough to risk correlated OOM across replicas.",
+      "section": "Escalation"
+     },
+     {
+      "score": 0.5992,
+      "source": "memory-leak.md",
+      "excerpt": "Runbook: Memory Growth / Suspected Leak\nSymptoms\n- Container memory climbing steadily over hours with flat traffic; GC pause times increasing.\n- Ends in OOM kill and restart if untreated \u2014 watch for a sawtooth restart pattern.",
+      "section": "Symptoms"
+     },
+     {
+      "score": 0.5603,
+      "source": "memory-leak.md",
+      "excerpt": "Runbook: Memory Growth / Suspected Leak\nMitigation\n- **Immediate:** schedule a rolling restart before OOM to reset heap without dropping traffic. This buys time; it is not a fix.\n- **Cache without eviction:** ship a bounded cache (LRU + TTL) or disable the cache via feature flag; roll back the introducing commit if faster.\n- **Consumer lag:** scale the consumer or apply backpressure at the produce",
+      "section": "Mitigation"
+     },
+     {
+      "score": 0.5382,
+      "source": "memory-leak.md",
+      "excerpt": "Runbook: Memory Growth / Suspected Leak\n\n**Applies to alerts:** HighMemoryUsage",
+      "section": ""
+     }
+    ]
+   },
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "created_at": "2026-12-26T02:33:20.794180+00:00"
+  },
+  {
+   "id": "e2e7cf75-5db6-4fc9-a7e2-9fe1e5126339",
+   "run_id": "64ab254a-3140-4ff6-9cfd-a0cae5900342",
+   "seq": 5,
+   "step_type": "tool_call",
+   "name": "retrieve_runbook",
+   "input": {
+    "query": "DBConnectionPoolExhausted orders-service connection pool exhausted zero idle"
+   },
+   "output": {
+    "content": "# Runbook: Database Connection Pool Exhaustion\n\n**Applies to alerts:** DBConnectionPoolExhausted\n\n## Symptoms\n- Zero idle connections; requests queue waiting for a connection and eventually time out (503s).\n- Latency grows unbounded while database CPU may look healthy \u2014 the bottleneck is the pool, not the database.\n\n## Triage\n1. Check whether pool configuration changed recently (pool size, overflow, timeout) \u2014 a \"cost cleanup\" that shrinks the pool is a classic cause.\n2. Look for long-running transactions or queries holding connections: check pg_stat_activity for sessions in `idle in transaction` or long `active` states.\n3. Check whether a new batch job, reporting query, or migration started around onset.\n4. Confirm actual connection demand: pool waiters + in-use count vs configured size.\n\n## Mitigation\n- **Config change:** restore the previous pool size / overflow settings and redeploy or hot-reload.\n- **Connection leak / long transactions:** terminate offending backends (pg_terminate_backend) after confirming they are safe to kill; fix the leaking code path.\n- **Genuine demand growth:** raise pool size within database max_connections headroom, or add a pooler (pgbouncer) in transaction mode.\n\n## Escalation\n- Escalate to the database platform team if max_connections on the server itself is the limiting factor.\n\n## Verification\n- Idle connections consistently above zero and no pool-wait timeouts for 15 minutes.\n",
+    "runbook": "db-connection-pool.md",
+    "retriever": "chroma/all-MiniLM-L6-v2",
+    "match_score": 0.6119,
+    "matched_sections": [
+     {
+      "score": 0.6119,
+      "source": "db-connection-pool.md",
+      "excerpt": "Runbook: Database Connection Pool Exhaustion\n\n**Applies to alerts:** DBConnectionPoolExhausted",
+      "section": ""
+     },
+     {
+      "score": 0.5965,
+      "source": "db-connection-pool.md",
+      "excerpt": "Runbook: Database Connection Pool Exhaustion\nVerification\n- Idle connections consistently above zero and no pool-wait timeouts for 15 minutes.",
+      "section": "Verification"
+     },
+     {
+      "score": 0.5509,
+      "source": "db-connection-pool.md",
+      "excerpt": "Runbook: Database Connection Pool Exhaustion\nTriage\n1. Check whether pool configuration changed recently (pool size, overflow, timeout) \u2014 a \"cost cleanup\" that shrinks the pool is a classic cause.\n2. Look for long-running transactions or queries holding connections: check pg_stat_activity for sessions in `idle in transaction` or long `active` states.\n3. Check whether a new batch job, reporting que",
+      "section": "Triage"
+     },
+     {
+      "score": 0.5288,
+      "source": "db-connection-pool.md",
+      "excerpt": "Runbook: Database Connection Pool Exhaustion\nEscalation\n- Escalate to the database platform team if max_connections on the server itself is the limiting factor.",
+      "section": "Escalation"
+     }
+    ]
+   },
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "created_at": "2026-12-26T02:33:21.773348+00:00"
+  },
+  {
+   "id": "4cbfcf65-067d-4678-9ad1-3af7d5416dfb",
+   "run_id": "64ab254a-3140-4ff6-9cfd-a0cae5900342",
+   "seq": 7,
+   "step_type": "tool_call",
+   "name": "predict_severity",
+   "input": {
+    "cpu_pct": 45,
+    "service": "orders-service",
+    "alertname": "DBConnectionPoolExhausted",
+    "memory_pct": 68,
+    "error_rate_pct": 12.5,
+    "latency_p95_ms": 4500,
+    "request_rate_rps": 120,
+    "deploy_within_hour": true
+   },
+   "output": {
+    "method": "ml/hist-gradient-boosting-v1",
+    "service": "orders-service",
+    "severity": "critical",
+    "alertname": "DBConnectionPoolExhausted",
+    "probabilities": {
+     "low": 0.0,
+     "high": 0.0,
+     "medium": 0.0,
+     "critical": 1.0
+    },
+    "imputed_features": [],
+    "model_test_accuracy": 0.8693
+   },
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "created_at": "2026-12-26T02:33:21.833002+00:00"
+  },
+  {
+   "id": "e2ad4827-ad13-456b-a5a7-43f6847fb85c",
+   "run_id": "9c2a6500-36fd-4dc3-a671-a315b8b32801",
+   "seq": 8,
+   "step_type": "llm_call",
+   "name": "triage_agent",
+   "input": {
+    "iteration": 1
+   },
+   "output": {
+    "content": [
+     {
+      "text": "{\n  \"root_cause_commit\": \"12dfe08a94bc\",\n  \"root_cause\": \"Commit 12dfe08a94bc introduced synonym expansion in the query parser without a cap on the expanded term count. This exponentially increased Elasticsearch clause counts for multi-token search queries, causing CPU utilization to spike to 71% and p95 latency to degrade to 2400ms.\",\n  \"why_it_might_be_wrong\": \"Request rate remained flat while latency and CPU climbed gradually over several hours, which can sometimes indicate a gradual resource leak or cache TTL decay rather than an immediate deploy artifact. However, the exact timing of the latency inflection following the morning deploy and the nature of the query parser diff strongly implicate the commit.\",\n  \"competing_candidates\": [\n    {\n      \"commit\": \"58ab34e7f90d\",\n      \"reason\": \"Routine base image Python patch bump across services; unlikely to specifically affect query parsing and search latency.\",\n      \"likelihood\": \"low\"\n    }\n  ],\n  \"confidence\": 0.95,\n  \"severity\": \"medium\",\n  \"user_impact\": \"Users searching via GET /api/search experience severe latency up to 2400ms, with occasional upstream gateway timeouts (504).\",\n  \"recommended_runbook_steps\": [\n    \"Roll back commit 12dfe08a94bc on search-service.\",\n    \"Verify that p95 latency returns below the 800ms threshold for 15 minutes.\",\n    \"Create a follow-up ticket to add a hard limit/capping mechanism to the synonym expansion dictionary lookup.\"\n  ]\n}",
+      "type": "text"
+     }
+    ],
+    "stop_reason": "end_turn"
+   },
+   "tokens_in": 3063,
+   "tokens_out": 380,
+   "created_at": "2026-12-26T02:33:23.628935+00:00"
+  },
+  {
+   "id": "0843c940-54ea-4f02-8d62-38c87b22993f",
+   "run_id": "9c2a6500-36fd-4dc3-a671-a315b8b32801",
+   "seq": 10,
+   "step_type": "notification",
+   "name": "post_slack_message",
+   "input": {
+    "kind": "incident_opened",
+    "channel": "#incidents"
+   },
+   "output": {
+    "delivered": true,
+    "transport": "mock",
+    "message_id": "db95c039-a58c-439f-9d51-526c18bda2f9"
+   },
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "created_at": "2026-12-26T02:33:24.789994+00:00"
+  },
+  {
+   "id": "bb7cef34-bd96-439b-8320-2c963c6fa1b2",
+   "run_id": "761beefd-0d0c-4160-a269-d0a55122aee6",
+   "seq": 10,
+   "step_type": "notification",
+   "name": "post_slack_message",
+   "input": {
+    "kind": "incident_opened",
+    "channel": "#incidents"
+   },
+   "output": {
+    "delivered": true,
+    "transport": "mock",
+    "message_id": "3bddf849-e81e-4f97-8ead-e813df0f4d57"
+   },
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "created_at": "2026-12-26T02:33:25.063424+00:00"
+  },
+  {
+   "id": "22ca389a-82ac-4ef7-bfde-fa498759d980",
+   "run_id": "ce4c5ed8-bf79-4bf6-bdd9-8c879bc4c54f",
+   "seq": 10,
+   "step_type": "llm_call",
+   "name": "generate_slack_brief",
+   "input": {
+    "incident_id": "7c849a74-4ab5-4ff6-a2d5-2b04f862233e"
+   },
+   "output": {
+    "text": ":rotating_light: *CRITICAL INCIDENT: checkout-service High Error Rate*\n\n*Status:* Ongoing | Started: 2026-07-07 14:02 UTC\n*What we know:* `checkout-service` 5xx error rate is at 12.4% (threshold 2%), concentrated on `POST /api/checkout/confirm`. Traffic is up 25%.\n*Likely Cause:* Commit `9f2c41ab7e03` (Confidence: 98%). Reduced payment timeout to 2s and added a 3-attempt zero-backoff retry, triggering a retry storm.\n*User Impact:* Customers attempting purchases are hitting 502 errors and checkout failures due to authorization timeouts.\n*Next Step:* Roll back commit `9f2c41ab7e03` immediately to restore 5s timeouts and remove the retry wrapper. :sos:"
+   },
+   "tokens_in": 647,
+   "tokens_out": 203,
+   "created_at": "2026-12-26T02:33:25.974967+00:00"
+  },
+  {
+   "id": "4d815cc7-e245-4863-a8f6-8c4e25570731",
+   "run_id": "ce4c5ed8-bf79-4bf6-bdd9-8c879bc4c54f",
+   "seq": 5,
+   "step_type": "tool_call",
+   "name": "retrieve_runbook",
+   "input": {
+    "query": "HighErrorRate 5xx checkout-service POST /api/checkout/confirm"
+   },
+   "output": {
+    "content": "# Runbook: High Error Rate (5xx)\n\n**Applies to alerts:** HighErrorRate\n**Severity guidance:** critical if user-facing checkout/payment paths are affected.\n\n## Symptoms\n- 5xx error rate above 2% for 5+ minutes on a production service.\n- Often accompanied by rising p95 latency and elevated upstream timeouts.\n\n## Triage\n1. Check the deploy timeline: was this service (or a direct upstream) deployed in the last 2 hours?\n   A deploy within the hour is the root cause in roughly 60% of past HighErrorRate incidents.\n2. Identify the failing endpoint(s) from logs \u2014 filter ERROR level for the service and group by logger/route.\n3. Check whether errors are timeouts (upstream problem or too-tight deadlines) vs application exceptions (bad code path).\n4. Compare the service's request rate against baseline \u2014 a retry storm shows up as request volume rising *with* the error rate.\n\n## Mitigation\n- **Recent deploy suspected:** roll back first, investigate second (see deploy-rollback runbook). Do not debug forward in prod.\n- **Timeout misconfiguration:** if a client deadline was tightened below the upstream's actual latency, revert the timeout config; disable aggressive retries (retries without backoff amplify the outage).\n- **Upstream dependency degraded:** engage the upstream team, enable circuit breaker / fallback path if available, and shed non-critical traffic.\n\n## Escalation\n- Page the owning team if error rate exceeds 10% or revenue-critical flows (checkout, payment) are failing.\n- Open an incident channel and post the incident brief.\n\n## Verification\n- Error rate back under 1% for 15 consecutive minutes.\n- No elevated retry volume against upstreams.\n",
+    "runbook": "high-error-rate.md",
+    "retriever": "chroma/all-MiniLM-L6-v2",
+    "match_score": 0.4985,
+    "matched_sections": [
+     {
+      "score": 0.4985,
+      "source": "high-error-rate.md",
+      "excerpt": "Runbook: High Error Rate (5xx)\n\n**Applies to alerts:** HighErrorRate\n**Severity guidance:** critical if user-facing checkout/payment paths are affected.",
+      "section": ""
+     },
+     {
+      "score": 0.451,
+      "source": "high-error-rate.md",
+      "excerpt": "Runbook: High Error Rate (5xx)\nVerification\n- Error rate back under 1% for 15 consecutive minutes.\n- No elevated retry volume against upstreams.",
+      "section": "Verification"
+     },
+     {
+      "score": 0.3855,
+      "source": "high-error-rate.md",
+      "excerpt": "Runbook: High Error Rate (5xx)\nEscalation\n- Page the owning team if error rate exceeds 10% or revenue-critical flows (checkout, payment) are failing.\n- Open an incident channel and post the incident brief.",
+      "section": "Escalation"
+     },
+     {
+      "score": 0.3796,
+      "source": "high-error-rate.md",
+      "excerpt": "Runbook: High Error Rate (5xx)\nSymptoms\n- 5xx error rate above 2% for 5+ minutes on a production service.\n- Often accompanied by rising p95 latency and elevated upstream timeouts.",
+      "section": "Symptoms"
+     }
+    ]
+   },
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "created_at": "2026-12-26T02:33:21.773069+00:00"
+  },
+  {
+   "id": "46cc9e35-87d0-44e6-a297-725536dbe197",
+   "run_id": "9c2a6500-36fd-4dc3-a671-a315b8b32801",
+   "seq": 6,
+   "step_type": "tool_call",
+   "name": "find_similar_incidents",
+   "input": {
+    "service": "search-service",
+    "alertname": "HighLatencyP95"
+   },
+   "output": {
+    "value": [
+     {
+      "service": "search-service",
+      "summary": "Query expansion change multiplied Elasticsearch clause count",
+      "severity": "warning",
+      "alertname": "HighLatencyP95",
+      "root_cause": "bad_deploy",
+      "deploy_within_hour": true,
+      "time_to_resolve_min": 35
+     },
+     {
+      "service": "search-service",
+      "summary": "Bot crawl tripled query volume; rate limiting was disabled",
+      "severity": "warning",
+      "alertname": "HighLatencyP95",
+      "root_cause": "traffic_spike",
+      "deploy_within_hour": false,
+      "time_to_resolve_min": 20
+     },
+     {
+      "service": "search-service",
+      "summary": "Homepage feature drove 40% more search queries than forecast",
+      "severity": "warning",
+      "alertname": "HighLatencyP95",
+      "root_cause": "traffic_spike",
+      "deploy_within_hour": false,
+      "time_to_resolve_min": 28
+     },
+     {
+      "service": "checkout-service",
+      "summary": "Flash sale doubled checkout traffic; autoscaler lagged by 20 minutes",
+      "severity": "warning",
+      "alertname": "HighLatencyP95",
+      "root_cause": "traffic_spike",
+      "deploy_within_hour": false,
+      "time_to_resolve_min": 30
+     },
+     {
+      "service": "orders-service",
+      "summary": "Vacuum fell behind after bulk import; sequential scans everywhere",
+      "severity": "warning",
+      "alertname": "HighLatencyP95",
+      "root_cause": "db_saturation",
+      "deploy_within_hour": false,
+      "time_to_resolve_min": 60
+     }
+    ]
+   },
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "created_at": "2026-12-26T02:33:21.782702+00:00"
+  },
+  {
+   "id": "5105a672-a389-4a0d-a84d-0c6f23963086",
+   "run_id": "ce4c5ed8-bf79-4bf6-bdd9-8c879bc4c54f",
+   "seq": 8,
+   "step_type": "tool_call",
+   "name": "predict_severity",
+   "input": {
+    "cpu_pct": 45,
+    "service": "checkout-service",
+    "alertname": "HighErrorRate",
+    "memory_pct": 60,
+    "error_rate_pct": 12.4,
+    "latency_p95_ms": 450,
+    "request_rate_rps": 150,
+    "deploy_within_hour": true
+   },
+   "output": {
+    "method": "ml/hist-gradient-boosting-v1",
+    "service": "checkout-service",
+    "severity": "critical",
+    "alertname": "HighErrorRate",
+    "probabilities": {
+     "low": 0.0,
+     "high": 0.0,
+     "medium": 0.0,
+     "critical": 1.0
+    },
+    "imputed_features": [],
+    "model_test_accuracy": 0.8693
+   },
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "created_at": "2026-12-26T02:33:21.864995+00:00"
+  },
+  {
+   "id": "5bf72363-17ea-46b4-ac5e-e05f0c88a511",
+   "run_id": "761beefd-0d0c-4160-a269-d0a55122aee6",
+   "seq": 8,
+   "step_type": "llm_call",
+   "name": "triage_agent",
+   "input": {
+    "iteration": 1
+   },
+   "output": {
+    "content": [
+     {
+      "text": "{\n  \"root_cause_commit\": \"77c3ab6f21e9\",\n  \"root_cause\": \"Unbounded module-level dict caching user embedding tensors keyed by user_id without any eviction policy (TODO noted in commit message). As unique users make requests, the cache grows monotonically until container memory limit is reached.\",\n  \"why_it_might_be_wrong\": \"The commit was deployed ~6 hours prior, but memory growth was gradual and tracked right alongside traffic and user accumulation; it's possible that a slow tensor memory leak inside PyTorch/CUDA runtime is interacting with the embedding cache, though the cache alone is sufficient to explain unbounded growth.\",\n  \"competing_candidates\": [\n    {\n      \"commit\": \"f6e2078c13da\",\n      \"reason\": \"Doubled recommendation batch size from 32 to 64, which increases working memory per request, though batch size changes typically cause a step-function jump in memory rather than a continuous linear climb.\",\n      \"likelihood\": \"low\"\n    },\n    {\n      \"commit\": \"58ab34e7f90d\",\n      \"reason\": \"Routine base image / Python runtime bump which could theoretically alter memory allocator behavior or GC thresholds.\",\n      \"likelihood\": \"low\"\n    }\n  ],\n  \"confidence\": 0.95,\n  \"severity\": \"warning\",\n  \"user_impact\": \"No immediate user impact currently (error rate remains at ~0.2%, latency is slightly elevated up to p95 360ms), but imminent risk of OOM kills and cascading failures if the service restarts repeatedly.\",\n  \"recommended_runbook_steps\": [\n    \"Perform an immediate rolling restart of recommendation-service to clear memory and prevent impending OOM kill.\",\n    \"Revert commit 77c3ab6f21e9 or apply an LRU/TTL eviction policy to the user embedding cache.\",\n    \"Monitor memory stabilization for 6 hours post-fix to confirm heap usage is bounded.\"\n  ]\n}",
+      "type": "text"
+     }
+    ],
+    "stop_reason": "end_turn"
+   },
+   "tokens_in": 2824,
+   "tokens_out": 456,
+   "created_at": "2026-12-26T02:33:23.827645+00:00"
+  },
+  {
+   "id": "8df3803c-c500-452a-b87d-8bca96664d09",
+   "run_id": "ce4c5ed8-bf79-4bf6-bdd9-8c879bc4c54f",
+   "seq": 11,
+   "step_type": "notification",
+   "name": "post_slack_message",
+   "input": {
+    "kind": "incident_opened",
+    "channel": "#incidents"
+   },
+   "output": {
+    "delivered": true,
+    "transport": "mock",
+    "message_id": "dd6a7bc2-e0d7-49e6-a29c-c83771417658"
+   },
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "created_at": "2026-12-26T02:33:25.980089+00:00"
+  },
+  {
+   "id": "764fcf47-2905-4355-8d9e-1f40cb1959cd",
+   "run_id": "64ab254a-3140-4ff6-9cfd-a0cae5900342",
+   "seq": 6,
+   "step_type": "tool_call",
+   "name": "find_similar_incidents",
+   "input": {
+    "service": "orders-service",
+    "alertname": "DBConnectionPoolExhausted"
+   },
+   "output": {
+    "value": [
+     {
+      "service": "orders-service",
+      "summary": "Pool size lowered during cost cleanup; saturated at normal load",
+      "severity": "critical",
+      "alertname": "DBConnectionPoolExhausted",
+      "root_cause": "config_change",
+      "deploy_within_hour": true,
+      "time_to_resolve_min": 38
+     },
+     {
+      "service": "orders-service",
+      "summary": "Unindexed query from new reporting job held connections for minutes",
+      "severity": "critical",
+      "alertname": "DBConnectionPoolExhausted",
+      "root_cause": "db_saturation",
+      "deploy_within_hour": false,
+      "time_to_resolve_min": 95
+     },
+     {
+      "service": "payments-service",
+      "summary": "Long-running reconciliation transaction blocked vacuum and held pool",
+      "severity": "critical",
+      "alertname": "DBConnectionPoolExhausted",
+      "root_cause": "db_saturation",
+      "deploy_within_hour": false,
+      "time_to_resolve_min": 110
+     },
+     {
+      "service": "checkout-service",
+      "summary": "Analytics query on replica failed over to primary and held connections",
+      "severity": "critical",
+      "alertname": "DBConnectionPoolExhausted",
+      "root_cause": "db_saturation",
+      "deploy_within_hour": false,
+      "time_to_resolve_min": 85
+     },
+     {
+      "service": "orders-service",
+      "summary": "Migration locked orders table during peak; writes timed out",
+      "severity": "critical",
+      "alertname": "HighErrorRate",
+      "root_cause": "bad_deploy",
+      "deploy_within_hour": true,
+      "time_to_resolve_min": 48
+     }
+    ]
+   },
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "created_at": "2026-12-26T02:33:21.782273+00:00"
+  },
+  {
+   "id": "24507f82-f885-457a-886b-134a3d3ff89d",
+   "run_id": "ce4c5ed8-bf79-4bf6-bdd9-8c879bc4c54f",
+   "seq": 7,
+   "step_type": "tool_call",
+   "name": "rank_likely_commits",
+   "input": {
+    "service": "checkout-service",
+    "incident_started_at": "2026-07-07T14:02:00+00:00"
+   },
+   "output": {
+    "value": [
+     {
+      "sha": "9f2c41ab7e03",
+      "score": 7.0,
+      "message": "Tighten payment gateway timeout from 5s to 2s and add retry wrapper",
+      "reasons": [
+       "deployed 0.8h before incident",
+       "touches the alerting service directly",
+       "risky change markers: timeout, retry"
+      ],
+      "service": "checkout-service",
+      "timestamp": "2026-07-07T13:12:44Z"
+     },
+     {
+      "sha": "4b8e19d3c5f7",
+      "score": 4.0,
+      "message": "Add structured logging for checkout confirmation flow",
+      "reasons": [
+       "deployed 2.2h before incident",
+       "touches the alerting service directly"
+      ],
+      "service": "checkout-service",
+      "timestamp": "2026-07-07T11:47:02Z"
+     },
+     {
+      "sha": "a05d92c8471f",
+      "score": 3.0,
+      "message": "Bump stripe client library 9.4.1 -> 9.5.0",
+      "reasons": [
+       "deployed 22.0h before incident",
+       "touches the alerting service directly"
+      ],
+      "service": "checkout-service",
+      "timestamp": "2026-07-06T16:03:27Z"
+     },
+     {
+      "sha": "58ab34e7f90d",
+      "score": 1.0,
+      "message": "Update base image to python:3.12.6-slim across services",
+      "reasons": [
+       "deployed 7.0h before incident"
+      ],
+      "service": "platform",
+      "timestamp": "2026-07-07T07:00:12Z"
+     }
+    ]
+   },
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "created_at": "2026-12-26T02:33:21.833181+00:00"
+  },
+  {
+   "id": "ba2fd68d-e788-42d2-a481-de7dc9b887f3",
+   "run_id": "64ab254a-3140-4ff6-9cfd-a0cae5900342",
+   "seq": 9,
+   "step_type": "llm_call",
+   "name": "triage_agent",
+   "input": {
+    "iteration": 1
+   },
+   "output": {
+    "content": [
+     {
+      "text": "{\n  \"root_cause_commit\": \"e71a5cd90b26\",\n  \"root_cause\": \"Commit e71a5cd90b26 reduced the SQLAlchemy connection pool_size from 20 to 5 and max_overflow from 10 to 0. Under normal production load (~65 RPS), a max pool size of 5 is entirely inadequate, causing requests to queue, exhaust the pool, and time out.\",\n  \"why_it_might_be_wrong\": \"While the pool reduction matches the onset of the incident, traffic volume or downstream database query latency could have also increased, making a pool size of 5 insufficient even if it theoretically should have handled lower traffic.\",\n  \"competing_candidates\": [\n    {\n      \"commit\": \"3c6f10b5d8e2\",\n      \"reason\": \"Recent commit in orders-service, though it was test-only and deployed a day earlier.\",\n      \"likelihood\": \"low\"\n    }\n  ],\n  \"confidence\": 0.98,\n  \"severity\": \"critical\",\n  \"user_impact\": \"Users attempting to place or manage orders are experiencing 503 Service Unavailable errors and high latency as requests timeout waiting for database connections.\",\n  \"recommended_runbook_steps\": [\n    \"Revert commit e71a5cd90b26 to restore pool_size to 20 and max_overflow to 10.\",\n    \"Redeploy orders-service with the restored database pool configuration.\",\n    \"Monitor error rate, p95 latency, and connection pool metrics for 15 minutes to confirm recovery.\"\n  ]\n}",
+      "type": "text"
+     }
+    ],
+    "stop_reason": "end_turn"
+   },
+   "tokens_in": 3425,
+   "tokens_out": 373,
+   "created_at": "2026-12-26T02:33:23.579481+00:00"
+  },
+  {
+   "id": "a53d002f-f255-4ea8-8324-f56bcb2570ee",
+   "run_id": "64ab254a-3140-4ff6-9cfd-a0cae5900342",
+   "seq": 10,
+   "step_type": "llm_call",
+   "name": "generate_slack_brief",
+   "input": {
+    "incident_id": "b50722ed-1d2e-450e-98af-4cbd3a232c2f"
+   },
+   "output": {
+    "text": ":rotating_light: *CRITICAL INCIDENT: orders-service DB Connection Pool Exhausted*\n\n* *Status:* OPEN | Started: 14:20 UTC\n* *What we know:* Zero idle DB connections for 5+ mins; requests are queueing and timing out.\n* *Likely Cause (98% confidence):* Commit `e71a5cd90b26` incorrectly reduced SQLAlchemy `pool_size` from 20 to 5 and `max_overflow` to 0, which cannot handle normal production load (~65 RPS).\n* *User Impact:* Users placing or managing orders are experiencing 503 errors and high request latencies.\n* *Next Step:* Revert commit `e71a5cd90b26` immediately and redeploy `orders-service` to restore the previous connection pool limits."
+   },
+   "tokens_in": 507,
+   "tokens_out": 187,
+   "created_at": "2026-12-26T02:33:24.552033+00:00"
+  },
+  {
+   "id": "2699bc1e-9269-4988-9137-f4fdf79b036f",
+   "run_id": "ce4c5ed8-bf79-4bf6-bdd9-8c879bc4c54f",
+   "seq": 9,
+   "step_type": "llm_call",
+   "name": "triage_agent",
+   "input": {
+    "iteration": 1
+   },
+   "output": {
+    "content": [
+     {
+      "text": "{\n  \"root_cause_commit\": \"9f2c41ab7e03\",\n  \"root_cause\": \"Commit 9f2c41ab7e03 reduced PAYMENT_GATEWAY_TIMEOUT_MS from 5000ms to 2000ms and wrapped the authorize() call in a 3-attempt retry with no backoff. This caused legitimate requests that take longer than 2s to time out and immediately retry 3 times with zero backoff, triggering a retry storm that amplified traffic (request rate up 25%), increased CPU/latency, and resulted in a 12.4% 5xx error rate on POST /api/checkout/confirm.\",\n  \"why_it_might_be_wrong\": \"It is theoretically possible that the payment gateway upstream experienced a sudden degradation or outage at exactly 13:12 UTC, coinciding with the deployment. However, the exact correlation with the timeout reduction commit and the presence of zero-backoff retry logs strongly implicate the deployment.\",\n  \"competing_candidates\": [\n    {\n      \"commit\": \"4b8e19d3c5f7\",\n      \"reason\": \"Added structured logging and trace-id propagation for confirmation handlers just before the incident, but contained no functional/behavioral changes.\",\n      \"likelihood\": \"low\"\n    },\n    {\n      \"commit\": \"a05d92c8471f\",\n      \"reason\": \"Stripe client library version bump, but deployed nearly 22 hours prior without incident.\",\n      \"likelihood\": \"low\"\n    }\n  ],\n  \"confidence\": 0.98,\n  \"severity\": \"critical\",\n  \"user_impact\": \"Users attempting to complete purchases via POST /api/checkout/confirm are experiencing 502 Bad Gateway failures and checkout failures due to payment authorization timeouts and retry exhaustion.\",\n  \"recommended_runbook_steps\": [\n    \"Roll back commit 9f2c41ab7e03 immediately to restore the 5-second timeout and remove the aggressive zero-backoff retry wrapper.\",\n    \"Verify that error rates drop below 1% for 15 consecutive minutes.\",\n    \"Monitor upstream payment gateway dependency health and request volume to ensure the retry storm has subsided.\"\n  ]\n}",
+      "type": "text"
+     }
+    ],
+    "stop_reason": "end_turn"
+   },
+   "tokens_in": 4234,
+   "tokens_out": 510,
+   "created_at": "2026-12-26T02:33:23.933656+00:00"
+  },
+  {
+   "id": "1344540f-411c-4739-8c2b-d97b5ed9ed4a",
+   "run_id": "9c2a6500-36fd-4dc3-a671-a315b8b32801",
+   "seq": 9,
+   "step_type": "llm_call",
+   "name": "generate_slack_brief",
+   "input": {
+    "incident_id": "85a175fa-06d1-48db-bceb-f856967b0a70"
+   },
+   "output": {
+    "text": ":rotating_light: *INCIDENT BRIEF: search-service High Latency* :rotating_light:\n\n*Status:* :red_circle: Open (Severity: Warning)\n*What we know:* `GET /api/search` p95 latency is at 2400ms (threshold 800ms) since 14:10 UTC. ES CPU spiked to 71%.\n*Likely Cause:* Uncapped synonym expansion in commit `12dfe08a94bc` causing exponential ES clause growth (*Confidence: 95%*).\n*User Impact:* Users experience severe search delays up to 2.4s and occasional upstream 504 timeouts.\n*Next Step:* Roll back commit `12dfe08a94bc` on `search-service` and monitor p95 recovery."
+   },
+   "tokens_in": 531,
+   "tokens_out": 182,
+   "created_at": "2026-12-26T02:33:24.777702+00:00"
+  },
+  {
+   "id": "ce6e78c0-a925-4833-b208-33c0bc363e1f",
+   "run_id": "761beefd-0d0c-4160-a269-d0a55122aee6",
+   "seq": 9,
+   "step_type": "llm_call",
+   "name": "generate_slack_brief",
+   "input": {
+    "incident_id": "b01f5d51-02be-4be8-9a9e-5957c5218633"
+   },
+   "output": {
+    "text": ":rotating_light: *INCIDENT BRIEF: HighMemoryUsage* :rotating_light:\n*Service:* `recommendation-service` | *Status:* :red_circle: Open (Warning)\n\n*What we know:* Container memory has climbed steadily from 62% to 91% over 6 hours despite flat traffic. OOM kill is likely within the hour.\n*Likely cause:* Unbounded module-level dict caching user embedding tensors without an eviction policy. (Confidence: 95%)\n*User impact:* None yet (error rate stable at ~0.2%, p95 latency slightly elevated to 360ms), but imminent risk of cascading failures from OOM restarts.\n*Immediate next step:* Perform an immediate rolling restart to clear memory, then apply an LRU/TTL eviction policy to the user embedding cache."
+   },
+   "tokens_in": 587,
+   "tokens_out": 179,
+   "created_at": "2026-12-26T02:33:25.014271+00:00"
+  },
+  {
+   "id": "2ee73f36-96f4-4906-9159-0b037833b6f8",
+   "run_id": "592173fb-a1ea-4511-ad75-97a9da96cd06",
+   "seq": 1,
+   "step_type": "llm_call",
+   "name": "generate_postmortem",
+   "input": {
+    "incident_id": "b01f5d51-02be-4be8-9a9e-5957c5218633"
+   },
+   "output": {
+    "text": "# Postmortem: recommendation-service HighMemoryUsage\n\n## Summary\nOn 2026-07-07, `recommendation-service` experienced a steady increase in memory usage, reaching 91% of its limit under flat traffic. An imminent Out-Of-Memory (OOM) kill was averted when a size limit was applied to the embedding cache and the pods were restarted. No user requests failed due to the incident, though latency was slightly elevated up to p95 360ms.\n\n## Timeline (UTC)\n- 2026-07-07T14:30:00+00:00 - Alert fired, incident opened\n- 2026-07-07T15:22:00+00:00 - Incident resolved\n\n## Root Cause\nThe likely root cause is an unbounded module-level dictionary caching user embedding tensors keyed by `user_id` without any eviction policy (noted with a TODO in the commit message). As unique users made requests, the cache grew monotonically until the container memory limit was reached. \n\n## Impact\nNo immediate user impact occurred; the error rate remained at ~0.2%, but latency was slightly elevated up to p95 360ms. There was an imminent risk of OOM kills and cascading failures if the service had restarted repeatedly.\n\n## Resolution\nRolled out a size limit on the embedding cache and restarted the pods.\n\n## Action Items\n1. Perform an immediate rolling restart of recommendation-service to clear memory and prevent impending OOM kill.\n2. Revert commit 77c3ab6f21e9 or apply an LRU/TTL eviction policy to the user embedding cache.\n3. Monitor memory stabilization for 6 hours post-fix to confirm heap usage is bounded.\n\n## Prevention\nImplement mandatory code review policies for in-memory caching mechanisms to ensure that all caches include explicit eviction policies (such as LRU or TTL) or strict size limits prior to deployment."
+   },
+   "tokens_in": 854,
+   "tokens_out": 433,
+   "created_at": "2026-12-26T02:33:31.850303+00:00"
+  },
+  {
+   "id": "75692cdd-3c38-4e2d-8004-25efb6458daa",
+   "run_id": "2076b557-1454-4701-9f56-cf4ca6b4feac",
+   "seq": 1,
+   "step_type": "llm_call",
+   "name": "generate_postmortem",
+   "input": {
+    "incident_id": "85a175fa-06d1-48db-bceb-f856967b0a70"
+   },
+   "output": {
+    "text": "# Postmortem: search-service p95 latency at 2400ms (threshold 800ms)\n\n## Summary\nOn 2026-07-07, `search-service` experienced a degradation in p95 latency for `GET /api/search`, reaching 2400ms against a threshold of 800ms. The incident lasted for 38 minutes and was resolved by disabling synonym expansion via its feature flag.\n\n## Timeline (UTC)\n- 2026-07-07T14:10:00+00:00 - Alert fired, incident opened\n- 2026-07-07T14:48:00+00:00 - Incident resolved\n\n## Root Cause\nCommit 12dfe08a94bc introduced synonym expansion in the query parser without a cap on the expanded term count. This exponentially increased Elasticsearch clause counts for multi-token search queries, causing CPU utilization to spike to 71% and p95 latency to degrade to 2400ms.\n\n## Impact\nUsers searching via `GET /api/search` experienced severe latency up to 2400ms, with occasional upstream gateway timeouts (504).\n\n## Resolution\nTurned off synonym expansion with its feature flag.\n\n## Action Items\n1. Roll back commit 12dfe08a94bc on search-service.\n2. Verify that p95 latency returns below the 800ms threshold for 15 minutes.\n3. Create a follow-up ticket to add a hard limit/capping mechanism to the synonym expansion dictionary lookup.\n\n## Prevention\nImplement strict caps on expanded term counts within the query parser prior to enabling synonym expansion features, and ensure robust load and query-complexity testing for search parser modifications."
+   },
+   "tokens_in": 793,
+   "tokens_out": 402,
+   "created_at": "2026-12-26T02:33:37.016489+00:00"
+  }
+ ],
+ "slack_messages": [
+  {
+   "id": "3057eb97-0c41-489a-a586-3f1ee355db19",
+   "incident_id": "b50722ed-1d2e-450e-98af-4cbd3a232c2f",
+   "kind": "incident_opened",
+   "channel": "#incidents",
+   "text": "[CRITICAL] DBConnectionPoolExhausted on orders-service: Commit e71a5cd90b26 reduced the SQLAlchemy connection pool_size from 20 to 5 and max_overflow from 10 to 0. Under normal production load (~65 RPS), a max pool size of 5 is entirely inadequate, causing requests to queue, exhaust the pool, and t\u2026",
+   "blocks": [
+    {
+     "text": {
+      "text": ":rotating_light: [CRITICAL] DBConnectionPoolExhausted \u2014 orders-service",
+      "type": "plain_text",
+      "emoji": true
+     },
+     "type": "header"
+    },
+    {
+     "type": "section",
+     "fields": [
+      {
+       "text": "*Service:*\norders-service",
+       "type": "mrkdwn"
+      },
+      {
+       "text": "*Severity:*\ncritical",
+       "type": "mrkdwn"
+      },
+      {
+       "text": "*Status:*\nopen",
+       "type": "mrkdwn"
+      },
+      {
+       "text": "*Started:*\n2026-07-07 14:20 UTC",
+       "type": "mrkdwn"
+      },
+      {
+       "text": "*Confidence:*\n98%",
+       "type": "mrkdwn"
+      },
+      {
+       "text": "*Alert:*\nDBConnectionPoolExhausted",
+       "type": "mrkdwn"
+      }
+     ]
+    },
+    {
+     "text": {
+      "text": "*Likely cause*\nCommit e71a5cd90b26 reduced the SQLAlchemy connection pool_size from 20 to 5 and max_overflow from 10 to 0. Under normal production load (~65 RPS), a max pool size of 5 is entirely inadequate, causing requests to queue, exhaust the pool, and time out.",
+      "type": "mrkdwn"
+     },
+     "type": "section"
+    },
+    {
+     "text": {
+      "text": "*Impact*\nUsers attempting to place or manage orders are experiencing 503 Service Unavailable errors and high latency as requests timeout waiting for database connections.",
+      "type": "mrkdwn"
+     },
+     "type": "section"
+    },
+    {
+     "text": {
+      "text": "*Next steps*\n\u2022 Revert commit e71a5cd90b26 to restore pool_size to 20 and max_overflow to 10.\n\u2022 Redeploy orders-service with the restored database pool configuration.\n\u2022 Monitor error rate, p95 latency, and connection pool metrics for 15 minutes to confirm recovery.",
+      "type": "mrkdwn"
+     },
+     "type": "section"
+    },
+    {
+     "type": "context",
+     "elements": [
+      {
+       "text": "AI triage \u00b7 incident `b50722ed-1d2e-450e-98af-4cbd3a232c2f`",
+       "type": "mrkdwn"
+      },
+      {
+       "text": "Caveat: While the pool reduction matches the onset of the incident, traffic volume or downstream database query latency could have also increased, making a pool size of 5 insufficient even if it theoretically should have handled lower traffic.",
+       "type": "mrkdwn"
+      }
+     ]
+    }
+   ],
+   "transport": "mock",
+   "delivered": true,
+   "delivery_error": "",
+   "created_at": "2026-12-26T02:33:24.558968+00:00"
+  },
+  {
+   "id": "db95c039-a58c-439f-9d51-526c18bda2f9",
+   "incident_id": "85a175fa-06d1-48db-bceb-f856967b0a70",
+   "kind": "incident_opened",
+   "channel": "#incidents",
+   "text": "[MEDIUM] HighLatencyP95 on search-service: Commit 12dfe08a94bc introduced synonym expansion in the query parser without a cap on the expanded term count. This exponentially increased Elasticsearch clause counts for multi-token search queries, causing CPU utilization to spike to 71% and p95 latency \u2026",
+   "blocks": [
+    {
+     "text": {
+      "text": ":large_orange_circle: [MEDIUM] HighLatencyP95 \u2014 search-service",
+      "type": "plain_text",
+      "emoji": true
+     },
+     "type": "header"
+    },
+    {
+     "type": "section",
+     "fields": [
+      {
+       "text": "*Service:*\nsearch-service",
+       "type": "mrkdwn"
+      },
+      {
+       "text": "*Severity:*\nmedium",
+       "type": "mrkdwn"
+      },
+      {
+       "text": "*Status:*\nopen",
+       "type": "mrkdwn"
+      },
+      {
+       "text": "*Started:*\n2026-07-07 14:10 UTC",
+       "type": "mrkdwn"
+      },
+      {
+       "text": "*Confidence:*\n95%",
+       "type": "mrkdwn"
+      },
+      {
+       "text": "*Alert:*\nHighLatencyP95",
+       "type": "mrkdwn"
+      }
+     ]
+    },
+    {
+     "text": {
+      "text": "*Likely cause*\nCommit 12dfe08a94bc introduced synonym expansion in the query parser without a cap on the expanded term count. This exponentially increased Elasticsearch clause counts for multi-token search queries, causing CPU utilization to spike to 71% and p95 latency to degrade to 2400ms.",
+      "type": "mrkdwn"
+     },
+     "type": "section"
+    },
+    {
+     "text": {
+      "text": "*Impact*\nUsers searching via GET /api/search experience severe latency up to 2400ms, with occasional upstream gateway timeouts (504).",
+      "type": "mrkdwn"
+     },
+     "type": "section"
+    },
+    {
+     "text": {
+      "text": "*Next steps*\n\u2022 Roll back commit 12dfe08a94bc on search-service.\n\u2022 Verify that p95 latency returns below the 800ms threshold for 15 minutes.\n\u2022 Create a follow-up ticket to add a hard limit/capping mechanism to the synonym expansion dictionary lookup.",
+      "type": "mrkdwn"
+     },
+     "type": "section"
+    },
+    {
+     "type": "context",
+     "elements": [
+      {
+       "text": "AI triage \u00b7 incident `85a175fa-06d1-48db-bceb-f856967b0a70`",
+       "type": "mrkdwn"
+      },
+      {
+       "text": "Caveat: Request rate remained flat while latency and CPU climbed gradually over several hours, which can sometimes indicate a gradual resource leak or cache TTL decay rather than an immediate deploy artifact. However, the exact timing of the latency inflection following the morning deploy and the nature of the query parser diff strongly implicate the commit.",
+       "type": "mrkdwn"
+      }
+     ]
+    }
+   ],
+   "transport": "mock",
+   "delivered": true,
+   "delivery_error": "",
+   "created_at": "2026-12-26T02:33:24.784965+00:00"
+  },
+  {
+   "id": "3bddf849-e81e-4f97-8ead-e813df0f4d57",
+   "incident_id": "b01f5d51-02be-4be8-9a9e-5957c5218633",
+   "kind": "incident_opened",
+   "channel": "#incidents",
+   "text": "[WARNING] HighMemoryUsage on recommendation-service: Unbounded module-level dict caching user embedding tensors keyed by user_id without any eviction policy (TODO noted in commit message). As unique users make requests, the cache grows monotonically until container memory limit is reached.",
+   "blocks": [
+    {
+     "text": {
+      "text": ":warning: [WARNING] HighMemoryUsage \u2014 recommendation-service",
+      "type": "plain_text",
+      "emoji": true
+     },
+     "type": "header"
+    },
+    {
+     "type": "section",
+     "fields": [
+      {
+       "text": "*Service:*\nrecommendation-service",
+       "type": "mrkdwn"
+      },
+      {
+       "text": "*Severity:*\nwarning",
+       "type": "mrkdwn"
+      },
+      {
+       "text": "*Status:*\nopen",
+       "type": "mrkdwn"
+      },
+      {
+       "text": "*Started:*\n2026-07-07 14:30 UTC",
+       "type": "mrkdwn"
+      },
+      {
+       "text": "*Confidence:*\n95%",
+       "type": "mrkdwn"
+      },
+      {
+       "text": "*Alert:*\nHighMemoryUsage",
+       "type": "mrkdwn"
+      }
+     ]
+    },
+    {
+     "text": {
+      "text": "*Likely cause*\nUnbounded module-level dict caching user embedding tensors keyed by user_id without any eviction policy (TODO noted in commit message). As unique users make requests, the cache grows monotonically until container memory limit is reached.",
+      "type": "mrkdwn"
+     },
+     "type": "section"
+    },
+    {
+     "text": {
+      "text": "*Impact*\nNo immediate user impact currently (error rate remains at ~0.2%, latency is slightly elevated up to p95 360ms), but imminent risk of OOM kills and cascading failures if the service restarts repeatedly.",
+      "type": "mrkdwn"
+     },
+     "type": "section"
+    },
+    {
+     "text": {
+      "text": "*Next steps*\n\u2022 Perform an immediate rolling restart of recommendation-service to clear memory and prevent impending OOM kill.\n\u2022 Revert commit 77c3ab6f21e9 or apply an LRU/TTL eviction policy to the user embedding cache.\n\u2022 Monitor memory stabilization for 6 hours post-fix to confirm heap usage is bounded.",
+      "type": "mrkdwn"
+     },
+     "type": "section"
+    },
+    {
+     "type": "context",
+     "elements": [
+      {
+       "text": "AI triage \u00b7 incident `b01f5d51-02be-4be8-9a9e-5957c5218633`",
+       "type": "mrkdwn"
+      },
+      {
+       "text": "Caveat: The commit was deployed ~6 hours prior, but memory growth was gradual and tracked right alongside traffic and user accumulation; it's possible that a slow tensor memory leak inside PyTorch/CUDA runtime is interacting with the embedding cache, though the cache alone is sufficient to explain unbounded growth.",
+       "type": "mrkdwn"
+      }
+     ]
+    }
+   ],
+   "transport": "mock",
+   "delivered": true,
+   "delivery_error": "",
+   "created_at": "2026-12-26T02:33:25.061804+00:00"
+  },
+  {
+   "id": "dd6a7bc2-e0d7-49e6-a29c-c83771417658",
+   "incident_id": "7c849a74-4ab5-4ff6-a2d5-2b04f862233e",
+   "kind": "incident_opened",
+   "channel": "#incidents",
+   "text": "[CRITICAL] HighErrorRate on checkout-service: Commit 9f2c41ab7e03 reduced PAYMENT_GATEWAY_TIMEOUT_MS from 5000ms to 2000ms and wrapped the authorize() call in a 3-attempt retry with no backoff. This caused legitimate requests that take longer than 2s to time out and immediately retry 3 times with z\u2026",
+   "blocks": [
+    {
+     "text": {
+      "text": ":rotating_light: [CRITICAL] HighErrorRate \u2014 checkout-service",
+      "type": "plain_text",
+      "emoji": true
+     },
+     "type": "header"
+    },
+    {
+     "type": "section",
+     "fields": [
+      {
+       "text": "*Service:*\ncheckout-service",
+       "type": "mrkdwn"
+      },
+      {
+       "text": "*Severity:*\ncritical",
+       "type": "mrkdwn"
+      },
+      {
+       "text": "*Status:*\nopen",
+       "type": "mrkdwn"
+      },
+      {
+       "text": "*Started:*\n2026-07-07 14:02 UTC",
+       "type": "mrkdwn"
+      },
+      {
+       "text": "*Confidence:*\n98%",
+       "type": "mrkdwn"
+      },
+      {
+       "text": "*Alert:*\nHighErrorRate",
+       "type": "mrkdwn"
+      }
+     ]
+    },
+    {
+     "text": {
+      "text": "*Likely cause*\nCommit 9f2c41ab7e03 reduced PAYMENT_GATEWAY_TIMEOUT_MS from 5000ms to 2000ms and wrapped the authorize() call in a 3-attempt retry with no backoff. This caused legitimate requests that take longer than 2s to time out and immediately retry 3 times with zero backoff, triggering a retry storm that amplified traffic (request rate up 25%), increased CPU/latency, and resulted in a 12.4% 5xx error rate on POST /api/checkout/confirm.",
+      "type": "mrkdwn"
+     },
+     "type": "section"
+    },
+    {
+     "text": {
+      "text": "*Impact*\nUsers attempting to complete purchases via POST /api/checkout/confirm are experiencing 502 Bad Gateway failures and checkout failures due to payment authorization timeouts and retry exhaustion.",
+      "type": "mrkdwn"
+     },
+     "type": "section"
+    },
+    {
+     "text": {
+      "text": "*Next steps*\n\u2022 Roll back commit 9f2c41ab7e03 immediately to restore the 5-second timeout and remove the aggressive zero-backoff retry wrapper.\n\u2022 Verify that error rates drop below 1% for 15 consecutive minutes.\n\u2022 Monitor upstream payment gateway dependency health and request volume to ensure the retry storm has subsided.",
+      "type": "mrkdwn"
+     },
+     "type": "section"
+    },
+    {
+     "type": "context",
+     "elements": [
+      {
+       "text": "AI triage \u00b7 incident `7c849a74-4ab5-4ff6-a2d5-2b04f862233e`",
+       "type": "mrkdwn"
+      },
+      {
+       "text": "Caveat: It is theoretically possible that the payment gateway upstream experienced a sudden degradation or outage at exactly 13:12 UTC, coinciding with the deployment. However, the exact correlation with the timeout reduction commit and the presence of zero-backoff retry logs strongly implicate the deployment.",
+       "type": "mrkdwn"
+      }
+     ]
+    }
+   ],
+   "transport": "mock",
+   "delivered": true,
+   "delivery_error": "",
+   "created_at": "2026-12-26T02:33:25.977139+00:00"
+  },
+  {
+   "id": "ae0a66eb-71e2-499f-9ad7-cee7290895e0",
+   "incident_id": "b01f5d51-02be-4be8-9a9e-5957c5218633",
+   "kind": "incident_resolved",
+   "channel": "#incidents",
+   "text": "Resolved: HighMemoryUsage on recommendation-service after 52m",
+   "blocks": [
+    {
+     "text": {
+      "text": ":white_check_mark: Resolved: HighMemoryUsage \u2014 recommendation-service",
+      "type": "plain_text",
+      "emoji": true
+     },
+     "type": "header"
+    },
+    {
+     "text": {
+      "text": "*recommendation-service memory at 91% of limit and climbing* is resolved.\n*Duration:* 52m \u00b7 *Severity:* warning",
+      "type": "mrkdwn"
+     },
+     "type": "section"
+    },
+    {
+     "type": "context",
+     "elements": [
+      {
+       "text": "Postmortem ready: `GET /api/v1/incidents/b01f5d51-02be-4be8-9a9e-5957c5218633/postmortem`",
+       "type": "mrkdwn"
+      }
+     ]
+    }
+   ],
+   "transport": "mock",
+   "delivered": true,
+   "delivery_error": "",
+   "created_at": "2026-12-26T02:33:29.327727+00:00"
+  },
+  {
+   "id": "ff66fa29-2a2b-4c0c-a332-0250d16fa735",
+   "incident_id": "85a175fa-06d1-48db-bceb-f856967b0a70",
+   "kind": "incident_resolved",
+   "channel": "#incidents",
+   "text": "Resolved: HighLatencyP95 on search-service after 38m",
+   "blocks": [
+    {
+     "text": {
+      "text": ":white_check_mark: Resolved: HighLatencyP95 \u2014 search-service",
+      "type": "plain_text",
+      "emoji": true
+     },
+     "type": "header"
+    },
+    {
+     "text": {
+      "text": "*search-service p95 latency at 2400ms (threshold 800ms)* is resolved.\n*Duration:* 38m \u00b7 *Severity:* medium",
+      "type": "mrkdwn"
+     },
+     "type": "section"
+    },
+    {
+     "type": "context",
+     "elements": [
+      {
+       "text": "Postmortem ready: `GET /api/v1/incidents/85a175fa-06d1-48db-bceb-f856967b0a70/postmortem`",
+       "type": "mrkdwn"
+      }
+     ]
+    }
+   ],
+   "transport": "mock",
+   "delivered": true,
+   "delivery_error": "",
+   "created_at": "2026-12-26T02:33:34.215570+00:00"
+  }
+ ]
+}

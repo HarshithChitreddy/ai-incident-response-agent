@@ -1,0 +1,7 @@
+# only what the image copies, so a local .env or recording can never end up in it
+*
+!backend/requirements.txt
+!backend/app
+!data
+**/__pycache__
+backend/app/ml/artifacts

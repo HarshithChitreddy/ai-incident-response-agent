@@ -1,12 +1,13 @@
 import uuid
 
-from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Query
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Query, Request
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 from sqlalchemy.orm import selectinload
 
 from app.agents.runner import run_postmortem_for_incident
+from app.config import get_settings
 from app.db.session import get_db, get_session_factory
 from app.models import AgentRun, Incident, Resolution, SlackMessage, utcnow
 from app.schemas.agent import AgentRunOut, AnalysisOut, PostmortemOut, TraceStepOut
@@ -14,6 +15,7 @@ from app.schemas.incident import IncidentDetailOut, IncidentSummaryOut, Resoluti
 from app.schemas.slack import SlackMessageOut
 from app.services.accuracy import tested_accuracy
 from app.services.causes import blamed_commits
+from app.services.demo import limit_ai_run, listed_for, replayed_resolution_time
 from app.services.incident_service import OPEN_STATUSES
 
 router = APIRouter(prefix="/incidents", tags=["incidents"])
@@ -21,11 +23,14 @@ router = APIRouter(prefix="/incidents", tags=["incidents"])
 
 @router.get("", response_model=list[IncidentSummaryOut])
 async def list_incidents(
+    request: Request,
     status: str | None = Query(default=None, description="Filter: open | acknowledged | resolved"),
     limit: int = Query(default=50, le=200),
     db: AsyncSession = Depends(get_db),
 ) -> list[IncidentSummaryOut]:
     stmt = select(Incident).order_by(Incident.created_at.desc()).limit(limit)
+    if get_settings().public_demo:
+        stmt = stmt.where(listed_for(request))
     if status == "open":  # everything still live, acknowledged or not
         stmt = stmt.where(Incident.status.in_(OPEN_STATUSES))
     elif status is not None:
@@ -74,6 +79,7 @@ async def get_incident(incident_id: uuid.UUID, db: AsyncSession = Depends(get_db
 async def resolve_incident(
     incident_id: uuid.UUID,
     background_tasks: BackgroundTasks,
+    request: Request,
     body: ResolutionIn | None = None,
     db: AsyncSession = Depends(get_db),
     session_factory: async_sessionmaker = Depends(get_session_factory),
@@ -84,9 +90,15 @@ async def resolve_incident(
     incident = await _load_incident(db, incident_id)
     if body and incident.resolution:
         raise HTTPException(status_code=409, detail="What fixed this incident is already recorded")
+    demo = get_settings().public_demo
+    if demo:
+        if body and (body.note or body.how == "other"):
+            raise HTTPException(status_code=403, detail="The public demo doesn't take free text")
+        if body or incident.status != "resolved":
+            limit_ai_run(request)  # each of these writes a postmortem
     if incident.status != "resolved":
         incident.status = "resolved"
-        incident.resolved_at = utcnow()
+        incident.resolved_at = replayed_resolution_time(incident) if demo else utcnow()
     if body:
         incident.resolution = Resolution(**body.model_dump())
     try:
@@ -105,13 +117,17 @@ async def resolve_incident(
 @router.get("/{incident_id}/runs", response_model=list[AgentRunOut])
 async def list_agent_runs(
     incident_id: uuid.UUID, db: AsyncSession = Depends(get_db)
-) -> list[AgentRun]:
+) -> list[AgentRunOut]:
     stmt = (
         select(AgentRun)
         .where(AgentRun.incident_id == incident_id)
         .order_by(AgentRun.started_at.desc())
     )
-    return list((await db.scalars(stmt)).all())
+    runs = [AgentRunOut.model_validate(run) for run in await db.scalars(stmt)]
+    if get_settings().public_demo:
+        for run in runs:  # errors can name internal projects and hosts
+            run.error = "The AI service had a problem." if run.error else ""
+    return runs
 
 
 @router.get("/{incident_id}/analysis", response_model=AnalysisOut)

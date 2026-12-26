@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, Route, Routes, useLocation } from "react-router-dom";
+import DemoBar from "./components/DemoBar";
 import Offline from "./components/Offline";
 import IncidentDetail from "./pages/IncidentDetail";
 import IncidentList from "./pages/IncidentList";
@@ -7,6 +8,7 @@ import Login from "./pages/Login";
 import NotFound from "./pages/NotFound";
 import { useAnnouncement } from "./services/announce";
 import { api, onUnauthorized } from "./services/api";
+import { DemoContext } from "./services/demo";
 
 export default function App() {
   const [session, setSession] = useState(undefined);
@@ -64,7 +66,7 @@ export default function App() {
   };
 
   return (
-    <>
+    <DemoContext.Provider value={Boolean(session?.demo)}>
       <a className="skip-link" href="#main">Skip to content</a>
       <header className="topbar">
         <Link to="/" className="wordmark">Incident Response Agent</Link>
@@ -75,6 +77,7 @@ export default function App() {
           </>
         )}
       </header>
+      {session?.demo && <DemoBar />}
       <p className="sr-only" role="status">{announcement}</p>
       {session && <Offline error={error} />}
       <main id="main" tabIndex={-1}>
@@ -99,6 +102,6 @@ export default function App() {
           </div>
         )}
       </main>
-    </>
+    </DemoContext.Provider>
   );
 }
