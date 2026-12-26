@@ -1,0 +1,66 @@
+# The public demo as one Cloud Run service: nginx, the API and Postgres side by side.
+# The database lives in memory, so each cold start begins from the recorded incidents.
+# deploy.sh fills in the project, image and account names.
+apiVersion: serving.knative.dev/v1
+kind: Service
+metadata:
+  name: ai-incident-response-agent
+  annotations:
+    run.googleapis.com/ingress: all
+spec:
+  template:
+    metadata:
+      annotations:
+        # one instance at most: it caps the bill, and the app assumes a single backend
+        autoscaling.knative.dev/minScale: "0"
+        autoscaling.knative.dev/maxScale: "1"
+        # the agent works after the request has returned, so it needs the CPU then too
+        run.googleapis.com/cpu-throttling: "false"
+        run.googleapis.com/startup-cpu-boost: "true"
+        run.googleapis.com/execution-environment: gen2
+        run.googleapis.com/container-dependencies: '{"web":["api"],"api":["db"]}'
+    spec:
+      serviceAccountName: ${SERVICE_ACCOUNT}
+      containerConcurrency: 80
+      timeoutSeconds: 60
+      containers:
+        - name: web
+          image: ${IMAGES}/web:${TAG}
+          ports:
+            - containerPort: 80
+          env:
+            - name: BACKEND
+              value: 127.0.0.1:8000
+          resources:
+            limits: { cpu: 100m, memory: 128Mi }
+        - name: api
+          image: ${IMAGES}/api:${TAG}
+          env:
+            - { name: PUBLIC_DEMO, value: "true" }
+            - { name: DEMO_ENDS_AT, value: "2027-02-07T21:00:00-08:00" }
+            - { name: MOCK_LLM, value: "false" }
+            - { name: LLM_PROVIDER, value: gemini }
+            - { name: GEMINI_MODEL, value: gemini-3.5-flash-lite }
+            - { name: GOOGLE_CLOUD_PROJECT, value: "${PROJECT}" }
+            - { name: GOOGLE_CLOUD_LOCATION, value: global }
+            # reachable only from inside this instance
+            - { name: DATABASE_URL, value: "postgresql+asyncpg://incident:incident@127.0.0.1:5432/incident_response" }
+          resources:
+            # always-on CPU needs at least one full vCPU
+            limits: { cpu: "1", memory: 1Gi }
+          startupProbe:
+            httpGet: { path: /healthz, port: 8000 }
+            periodSeconds: 2
+            failureThreshold: 90
+        - name: db
+          image: docker.io/library/postgres:16-alpine
+          env:
+            - { name: POSTGRES_USER, value: incident }
+            - { name: POSTGRES_PASSWORD, value: incident }
+            - { name: POSTGRES_DB, value: incident_response }
+          resources:
+            limits: { cpu: 100m, memory: 384Mi }
+          startupProbe:
+            tcpSocket: { port: 5432 }
+            periodSeconds: 1
+            failureThreshold: 60

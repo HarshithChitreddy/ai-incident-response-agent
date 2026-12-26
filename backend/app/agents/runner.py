@@ -150,6 +150,8 @@ async def run_postmortem_for_incident(
             for e in incident.events
         ]
         if incident.resolved_at:
+            # a replayed alert arrives long after the incident it describes
+            timeline = [e for e in timeline if e["at"] <= incident.resolved_at.isoformat()]
             timeline.append({"at": incident.resolved_at.isoformat(), "event": "incident resolved"})
 
         run = AgentRun(incident_id=incident.id, kind="postmortem", model=getattr(llm, "model", ""))

@@ -22,6 +22,13 @@ async function get(path) {
 }
 
 export const LIST_LIMIT = 200; // the most the API returns at once
+// Turns an error response into an Error carrying the server's own words, when it has any
+async function failure(res) {
+  const body = await res.json().catch(() => null);
+  const detail = typeof body?.detail === "string" ? body.detail : "";
+  return Object.assign(new Error(detail || `${res.status} ${res.statusText}`), { status: res.status, detail });
+}
+
 export const googleLoginUrl = (page) => `${BASE}/auth/google/login?next=${encodeURIComponent(page)}`;
 
 export const api = {
@@ -38,8 +45,7 @@ export const api = {
       throw new Error("Can't reach the server. Check your connection and try again.");
     }
     if (res.ok) return;
-    const body = await res.json().catch(() => null);
-    throw new Error(typeof body?.detail === "string" ? body.detail : `${res.status} ${res.statusText}`);
+    throw await failure(res);
   },
   logout: () => fetch(`${BASE}/auth/logout`, { method: "POST" }),
   // fetched apart, so a long history can't push an old open incident past the limit
@@ -56,13 +62,19 @@ export const api = {
   slack: (id) => get(`/incidents/${id}/slack`),
   postmortem: (id) => get(`/incidents/${id}/postmortem`),
   runs: (id) => get(`/incidents/${id}/runs`),
+  sampleAlerts: () => get("/demo/alerts"),
+  fireSample: async (scenario) => {
+    const res = await request(`/demo/alerts/${scenario}`, { method: "POST" });
+    if (!res.ok) throw await failure(res);
+    return (await res.json()).created[0];
+  },
   // `resolution` is what fixed it, if anyone said
   resolve: async (id, resolution) => {
     const res = await request(`/incidents/${id}/resolve`, {
       method: "POST",
       ...(resolution && { headers: { "Content-Type": "application/json" }, body: JSON.stringify(resolution) }),
     });
-    if (!res.ok) throw Object.assign(new Error(`${res.status} ${res.statusText}`), { status: res.status });
+    if (!res.ok) throw await failure(res);
     return res.json();
   },
 };

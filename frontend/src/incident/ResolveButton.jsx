@@ -1,5 +1,6 @@
 import { useRef, useState } from "react";
 import { api } from "../services/api";
+import { useDemo } from "../services/demo";
 
 function Choice({ name, value, chosen, onChoose, children }) {
   return (
@@ -14,6 +15,7 @@ function Choice({ name, value, chosen, onChoose, children }) {
 // `cause` is the commit the agent blamed, when we've seen it in the service's history.
 export default function ResolveButton({ incident, cause, hasAnalysis, onResolved }) {
   const isOpen = incident.status !== "resolved";
+  const isDemo = useDemo();
   const dialog = useRef(null);
   const [how, setHow] = useState(null);
   const [note, setNote] = useState("");
@@ -35,7 +37,8 @@ export default function ResolveButton({ incident, cause, hasAnalysis, onResolved
       dialog.current.close();
       onResolved(updated);
     } catch (err) {
-      if (err.status === 409) setError("Someone else already recorded what fixed this. Refresh the page to see it.");
+      if (err.status === 429) setError(err.detail);
+      else if (err.status === 409) setError("Someone else already recorded what fixed this. Refresh the page to see it.");
       else setError(isOpen ? "That didn't go through, so the incident is still open. Try again." : "That didn't go through. Try again.");
     } finally {
       setBusy(false);
@@ -64,7 +67,8 @@ export default function ResolveButton({ incident, cause, hasAnalysis, onResolved
                 Rolled back <code>{cause.sha}</code>
               </Choice>
             )}
-            <Choice name="how" value="other" chosen={how} onChoose={setHow}>Something else</Choice>
+            {/* visitors share one database, so they can't leave each other text */}
+            {!isDemo && <Choice name="how" value="other" chosen={how} onChoose={setHow}>Something else</Choice>}
             {how === "other" && (
               <input
                 className="input"

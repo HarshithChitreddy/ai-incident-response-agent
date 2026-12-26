@@ -43,6 +43,7 @@ async def test_open_mode_needs_no_login(client):
         "authenticated": True,
         "user": None,
         "google_enabled": False,
+        "demo": False,
     }
     assert (await client.get("/api/v1/incidents")).status_code == 200
 

@@ -34,6 +34,7 @@ class SessionOut(BaseModel):
     authenticated: bool
     user: str | None = None
     google_enabled: bool = False
+    demo: bool = False
 
 
 def _start_session(
@@ -52,7 +53,9 @@ def _start_session(
 @router.get("/session", response_model=SessionOut)
 async def get_session(request: Request, settings: Settings = Depends(get_settings)) -> SessionOut:
     if not settings.auth_enabled:
-        return SessionOut(auth_required=False, authenticated=True)
+        return SessionOut(
+            auth_required=False, authenticated=True, demo=settings.public_demo
+        )
     user = session_user(request.cookies.get(SESSION_COOKIE, ""), settings)
     return SessionOut(
         auth_required=True,

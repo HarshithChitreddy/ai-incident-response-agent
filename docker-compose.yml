@@ -23,6 +23,7 @@ services:
       CHROMA_PERSIST_DIR: /app/chroma_data
       MODEL_DIR: /app/app/ml/artifacts
       MOCK_LLM: ${MOCK_LLM:-true}
+      PUBLIC_DEMO: ${PUBLIC_DEMO:-false}
       SLACK_WEBHOOK_URL: ${SLACK_WEBHOOK_URL:-}
       DASHBOARD_USERNAME: ${DASHBOARD_USERNAME:-admin}
       DASHBOARD_PASSWORD: ${DASHBOARD_PASSWORD:-}

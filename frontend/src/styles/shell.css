@@ -19,6 +19,16 @@
 .notice { padding-block: 64px; display: grid; gap: 8px; justify-items: start; max-width: 60ch; }
 .offline { padding: 10px var(--gutter); background: var(--calm); color: #fff; font-size: 0.9375rem; }
 
+.demo-bar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px;
+  padding: 10px max(var(--gutter), calc((100% - 1280px) / 2 + var(--gutter)));
+  background: var(--surface); border-bottom: 1px solid var(--line); font-size: 0.9375rem;
+}
+.demo-bar p { flex: 1 1 320px; }
+.demo-bar .button { min-height: 40px; padding: 4px 14px; }
+.sample-alerts { display: grid; gap: 8px; margin: 16px 0 0; padding: 0; list-style: none; }
+.sample-alerts .button { width: 100%; justify-content: flex-start; text-align: left; white-space: normal; }
+
 /* sign in */
 .signin { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); min-height: 100vh; min-height: 100dvh; }
 .signin-form {
