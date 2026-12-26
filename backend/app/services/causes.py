@@ -9,20 +9,20 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.models import TraceStep
 
 
-def _blamed_message(analysis: dict[str, Any], commits: list[dict[str, Any]]) -> str:
+def _blamed(analysis: dict[str, Any], commits: list[dict[str, Any]]) -> dict[str, Any] | None:
     sha = analysis.get("root_cause_commit")
     if isinstance(sha, str):
         found = [c for c in commits if sha and (c["sha"].startswith(sha) or sha.startswith(c["sha"]))]
     else:  # older analyses only mention the commit in the explanation
         text = analysis.get("root_cause") or ""
         found = sorted((c for c in commits if c["sha"] in text), key=lambda c: text.index(c["sha"]))
-    return found[0].get("message", "") if found else ""
+    return found[0] if found else None
 
 
-async def cause_messages(
+async def blamed_commits(
     db: AsyncSession, analyses: dict[uuid.UUID, dict[str, Any]]
-) -> dict[uuid.UUID, str]:
-    """Commit message for each analysis, keyed by run id. Empty when no commit is
+) -> dict[uuid.UUID, dict[str, Any] | None]:
+    """The commit each analysis blames, keyed by run id. None when no commit is
     blamed, or when the blamed one isn't among the commits the agent looked at."""
     if not analyses:
         return {}
@@ -33,6 +33,6 @@ async def cause_messages(
     )
     commits = {run_id: output.get("value") or [] for run_id, output in steps}
     return {
-        run_id: _blamed_message(analysis, commits.get(run_id, []))
+        run_id: _blamed(analysis, commits.get(run_id, []))
         for run_id, analysis in analyses.items()
     }

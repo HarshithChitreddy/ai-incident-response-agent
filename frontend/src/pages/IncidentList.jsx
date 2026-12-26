@@ -5,7 +5,8 @@ import Offline from "../components/Offline";
 import PageTitle from "../components/PageTitle";
 import { announce } from "../services/announce";
 import { api, LIST_LIMIT } from "../services/api";
-import { bandClass, capitalize, dateTime, minutesBetween, shortId, span } from "../services/format";
+import { bandClass, capitalize, dateTime, minutesBetween, openFor, shortId, span } from "../services/format";
+import { readingIn, sharedCauses } from "../services/openList";
 import usePolling from "../services/usePolling";
 import useTitle from "../services/useTitle";
 import useUrlParam, { useClearUrlParams } from "../services/useUrlParam";
@@ -13,6 +14,7 @@ import useUrlParam, { useClearUrlParams } from "../services/useUrlParam";
 const MAX_CARDS = 3; // also the most a page can hold before filters are worth showing
 const GROUP_PREVIEW = 10;
 const RECENT = 5;
+const MAX_SHARED = 3;
 const SEVERITY_ORDER = ["critical", "high", "warning", "medium", "low"];
 
 const rank = (severity) => {
@@ -20,7 +22,7 @@ const rank = (severity) => {
   return index === -1 ? SEVERITY_ORDER.length : index;
 };
 const byUrgency = (a, b) =>
-  rank(a.severity) - rank(b.severity) || new Date(b.started_at) - new Date(a.started_at);
+  rank(a.severity) - rank(b.severity) || new Date(b.created_at) - new Date(a.created_at);
 
 const count = (list) => (list.length >= LIST_LIMIT ? `${LIST_LIMIT}+` : `${list.length}`);
 
@@ -37,6 +39,7 @@ function matches(incident, query) {
   const text = [
     incident.id, incident.title, incident.service, incident.labels?.team, incident.alertname,
     incident.severity, incident.root_cause, incident.cause_commit_message,
+    incident.cause_commit_sha,
   ].join(" ").toLowerCase();
   return query.toLowerCase().split(/\s+/).every((word) => text.includes(word));
 }
@@ -67,13 +70,28 @@ function Cause({ incident }) {
 function LiveCard({ incident }) {
   return (
     <IncidentLink incident={incident} className={`live-card ${bandClass(incident.severity)}`}>
-      <span>{capitalize(incident.severity)}, since {dateTime(incident.started_at)}</span>
+      <span>{capitalize(incident.severity)}, open for {openFor(incident)}</span>
       <h2>{incident.title}</h2>
       <div className="live-cause">
         {incident.cause_commit_message && <strong>{incident.cause_commit_message}</strong>}
         <p>{incident.root_cause ?? <Cause incident={incident} />}</p>
       </div>
     </IncidentLink>
+  );
+}
+
+const OPEN_COLUMNS = ["Reading", "Incident", "Likely cause", "Team", "Open for"];
+
+function SharedCauses({ causes }) {
+  return (
+    <section className="shared" aria-label="Incidents with the same suspected change">
+      {causes.map(({ sha, message, count: total }) => (
+        <p key={sha}>
+          <strong>{total} incidents, same suspected change:</strong> {message}{" "}
+          <Link to={`/?q=${sha}`}>Show these {total}</Link>
+        </p>
+      ))}
+    </section>
   );
 }
 
@@ -88,21 +106,27 @@ function SeverityGroup({ severity, incidents, showAll }) {
       <h2 id={titleId} className={`severity-title severity-title-${severity}`}>
         {capitalize(severity)} <span className="count">{incidents.length}</span>
       </h2>
-      <ul className="open-rows">
-        {shown.map((i) => (
-          <li key={i.id}>
-            <div>
-              <IncidentLink incident={i}>{i.title}</IncidentLink>
-              <p className="row-cause">{i.cause_commit_message && "Likely cause: "}<Cause incident={i} /></p>
-              {i.labels?.severity && i.labels.severity !== i.severity && (
-                <p className="row-note">The AI set this to {i.severity}. The alert said {i.labels.severity}.</p>
-              )}
-            </div>
-            <span className="muted">{i.labels?.team ?? i.service}</span>
-            <span className="muted since">since {dateTime(i.started_at)}</span>
-          </li>
-        ))}
-      </ul>
+      <table className="open-table">
+        <thead className="sr-only">
+          <tr>{OPEN_COLUMNS.map((name) => <th key={name} scope="col">{name}</th>)}</tr>
+        </thead>
+        <tbody>
+          {shown.map((i) => (
+            <tr key={i.id} title={`Started ${dateTime(i.started_at)}`}>
+              <td className="reading">{readingIn(i.title)}</td>
+              <td>
+                <IncidentLink incident={i}>{i.title}</IncidentLink>
+                {i.labels?.severity && i.labels.severity !== i.severity && (
+                  <p className="row-note">The AI set this to {i.severity}. The alert said {i.labels.severity}.</p>
+                )}
+              </td>
+              <td className="open-cause"><p className={`row-cause ${i.root_cause ? "suspected" : ""}`}><Cause incident={i} /></p></td>
+              <td className="muted">{i.labels?.team ?? i.service}</td>
+              <td className="muted open-for">{openFor(i)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
       {short && (
         <button type="button" className="button show-all" onClick={() => setExpanded(true)}>
           Show all {incidents.length} {severity}
@@ -242,6 +266,7 @@ export default function IncidentList() {
     && (!bySeverity || !severity || i.severity === severity)
     && (!byTeam || !team || teamOf(i) === team));
   const open = [...found(data.open)].sort(byUrgency);
+  const shared = sharedCauses(open).slice(0, MAX_SHARED);
   const resolved = found(data.resolved);
   const repeats = groupBy(resolved, (i) => i.fingerprint);
   const inView = data[view];
@@ -299,14 +324,22 @@ export default function IncidentList() {
           </div>
         )}
 
+        {view === "open" && !narrowed && shared.length > 0 && <SharedCauses causes={shared} />}
+
         {view === "open" && open.length > 0 && (asCards ? (
           <div className="live-grid">
             {open.map((incident) => <LiveCard key={incident.id} incident={incident} />)}
           </div>
         ) : (
-          groupBy(open, (i) => i.severity).map(([severity, incidents]) => (
-            <SeverityGroup key={severity} severity={severity} incidents={incidents} showAll={narrowed} />
-          ))
+          <>
+            {/* one visible set of headings; each table has its own for screen readers */}
+            <div className="open-heads" aria-hidden="true">
+              {OPEN_COLUMNS.map((name) => <span key={name}>{name}</span>)}
+            </div>
+            {groupBy(open, (i) => i.severity).map(([severity, incidents]) => (
+              <SeverityGroup key={severity} severity={severity} incidents={incidents} showAll={narrowed} />
+            ))}
+          </>
         ))}
 
         {view === "open" && asCards && !narrowed && repeats.length > 0 && (

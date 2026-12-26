@@ -198,7 +198,8 @@ curl localhost:8000/api/v1/incidents/<id>/postmortem     # markdown postmortem
 *Sample incidents analyzed by Gemini 3.5 Flash Lite.*
 
 The home page puts the most serious open incidents first, with resolved ones a click away and
-repeats of the same alert combined. Longer lists can be filtered by severity and team.
+repeats of the same alert combined. It points out when several incidents are blamed on the same
+change. Longer lists can be filtered by severity and team.
 
 An incident's page follows the questions a responder asks: what broke, what to do next, how we know,
 and whether the answer could be wrong. The chart puts the suspect change and the alert on the
@@ -223,7 +224,7 @@ The dashboard has its own tests, for failure states, focus, polling and the char
 ```bash
 cd frontend
 npm ci
-npm test          # 32 tests
+npm test          # 42 tests
 ```
 
 ### End-to-end smoke test

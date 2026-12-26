@@ -38,6 +38,7 @@ class IncidentSummaryOut(IncidentOut):
 
     triage_status: str | None = None  # running | completed | failed; None if never triaged
     root_cause: str | None = None
+    cause_commit_sha: str | None = None
     cause_commit_message: str | None = None
 
 

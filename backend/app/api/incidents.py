@@ -13,7 +13,7 @@ from app.schemas.agent import AgentRunOut, AnalysisOut, PostmortemOut, TraceStep
 from app.schemas.incident import IncidentDetailOut, IncidentSummaryOut, ResolutionIn
 from app.schemas.slack import SlackMessageOut
 from app.services.accuracy import tested_accuracy
-from app.services.causes import cause_messages
+from app.services.causes import blamed_commits
 from app.services.incident_service import OPEN_STATUSES
 
 router = APIRouter(prefix="/incidents", tags=["incidents"])
@@ -44,10 +44,12 @@ async def list_incidents(
         if run.status == "completed":
             analyses[run.incident_id] = (run.id, run.result)
 
-    messages = await cause_messages(db, dict(analyses.values()))
+    commits = await blamed_commits(db, dict(analyses.values()))
     for incident_id, (run_id, analysis) in analyses.items():
         by_id[incident_id].root_cause = analysis.get("root_cause")
-        by_id[incident_id].cause_commit_message = messages[run_id] or None
+        if commit := commits[run_id]:
+            by_id[incident_id].cause_commit_sha = commit["sha"]
+            by_id[incident_id].cause_commit_message = commit.get("message")
     return rows
 
 

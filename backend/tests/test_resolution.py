@@ -71,6 +71,7 @@ def test_model_text_cannot_override_the_record():
 async def test_list_leads_with_the_blamed_commit_message(client):
     await _open(client)
     row = (await client.get("/api/v1/incidents")).json()[0]
+    assert row["cause_commit_sha"] == "9f2c41ab7e03"
     assert row["cause_commit_message"].startswith("Tighten payment gateway timeout")
 
 
