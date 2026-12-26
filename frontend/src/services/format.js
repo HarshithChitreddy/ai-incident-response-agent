@@ -22,6 +22,12 @@ export function span(minutes) {
   return `${Math.round(minutes / 1440)} days`;
 }
 
+// How long we've known about an open incident
+export function openFor(incident) {
+  const minutes = minutesBetween(incident.created_at, new Date());
+  return minutes < 1 ? "under 1 min" : span(minutes);
+}
+
 export const shortId = (id) => id.slice(0, 8);
 
 export function capitalize(text) {

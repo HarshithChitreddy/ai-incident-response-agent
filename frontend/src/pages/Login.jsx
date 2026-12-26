@@ -1,5 +1,6 @@
-import { useEffect, useState } from "react";
-import { api, GOOGLE_LOGIN_URL } from "../services/api";
+import { useEffect, useRef, useState } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
+import { api, googleLoginUrl } from "../services/api";
 import useTitle from "../services/useTitle";
 
 const GOOGLE_ERRORS = {
@@ -9,7 +10,8 @@ const GOOGLE_ERRORS = {
   failed: "Google sign-in failed. Try again.",
 };
 
-// What the product does, in one line: a deploy goes out, the errors climb, an alert fires
+// What the product does, in one picture: a deploy goes out, the errors climb, an alert
+// fires, and the agent traces it back to the deploy
 function DeployStory() {
   return (
     <>
@@ -19,17 +21,14 @@ function DeployStory() {
           <path className="art-line" d="M0 318 L60 314 L110 320 L170 315 L230 318" stroke="#a6aab1" />
           <path className="art-line" d="M230 318 L275 296 L320 236 L365 176 L410 128 L460 108 L520 98 L600 94" stroke="#fff" />
           <path className="art-line" d="M230 70 V400" stroke="#8db1ff" />
+          <path className="art-line art-trace" d="M410 128 V360 H230" stroke="#fff" />
         </g>
       </svg>
       <span className="art-label art-change">A change ships</span>
       <span className="art-label art-alert">An alert fires</span>
+      <span className="art-label art-cause">The agent finds the cause</span>
     </>
   );
-}
-
-function googleError() {
-  const code = new URLSearchParams(window.location.search).get("login_error");
-  return GOOGLE_ERRORS[code] ?? "";
 }
 
 function GoogleLogo() {
@@ -47,13 +46,23 @@ export default function Login({ googleEnabled, onSignedIn }) {
   useTitle("Sign in");
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
-  const [error, setError] = useState(googleError);
+  const { pathname, search } = useLocation();
+  const navigate = useNavigate();
+  const params = new URLSearchParams(search);
+  const [error, setError] = useState(GOOGLE_ERRORS[params.get("login_error")] ?? "");
+  params.delete("login_error");
+  const page = `${pathname}?${params}`.replace(/\?$/, "");
+  const usernameRef = useRef(null);
+  const passwordRef = useRef(null);
   const [busy, setBusy] = useState(false);
 
   // drop ?login_error so a refresh or later sign-out doesn't show it again
   useEffect(() => {
-    window.history.replaceState(null, "", window.location.pathname);
-  }, []);
+    if (`${pathname}${search}` !== page) navigate(page, { replace: true });
+  }, [navigate, page, pathname, search]);
+
+  // autoFocus would scroll the product's name out of view on a short screen
+  useEffect(() => usernameRef.current.focus({ preventScroll: true }), []);
 
   const submit = async (event) => {
     event.preventDefault();
@@ -65,18 +74,23 @@ export default function Login({ googleEnabled, onSignedIn }) {
     } catch (err) {
       setError(err.message);
       setBusy(false);
+      passwordRef.current.focus(); // the button is disabled while busy, which drops its focus
+      passwordRef.current.select();
     }
   };
 
   return (
     <main className="signin">
       <form className="signin-form" onSubmit={submit}>
-        <div className="wordmark">Incident Response Agent</div>
+        <div className="signin-product">
+          <div className="wordmark">Incident Response Agent</div>
+          <p className="muted">Finds the likely cause when a production alert fires.</p>
+        </div>
         <h1>Sign in</h1>
         {error && <p className="form-error" role="alert">{error}</p>}
         {googleEnabled && (
           <>
-            <a className="button" href={GOOGLE_LOGIN_URL}>
+            <a className="button" href={googleLoginUrl(page)}>
               <GoogleLogo />
               Sign in with Google
             </a>
@@ -86,11 +100,11 @@ export default function Login({ googleEnabled, onSignedIn }) {
         <div className="field">
           <label htmlFor="username">Username</label>
           <input
+            ref={usernameRef}
             id="username"
             className="input"
             autoComplete="username"
             autoCapitalize="none"
-            autoFocus
             required
             value={username}
             onChange={(event) => setUsername(event.target.value)}
@@ -99,6 +113,7 @@ export default function Login({ googleEnabled, onSignedIn }) {
         <div className="field">
           <label htmlFor="password">Password</label>
           <input
+            ref={passwordRef}
             id="password"
             className="input"
             type="password"

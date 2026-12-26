@@ -61,6 +61,11 @@ export const METRICS = [
   { key: "request_rate_rps", name: "Requests per second", format: (n) => `${+n.toFixed(1)}`, alert: /traffic|request/i },
 ];
 
+// The metric the alert is about, or the first one we have
+export function relevantMetric(incident, metrics) {
+  return metrics.find((m) => m.alert.test(incident.alertname)) ?? metrics[0];
+}
+
 export function metricsIn(series) {
   return METRICS.filter((m) => series.length > 1 && series.every((row) => Number.isFinite(row[m.key])));
 }

@@ -10,6 +10,7 @@ import ResolveButton from "../incident/ResolveButton";
 import SlackMessage from "../incident/SlackMessage";
 import Tabs from "../incident/Tabs";
 import { readEvidence } from "../incident/evidence";
+import { severityNotes, timingFacts } from "../incident/findings";
 import { announce } from "../services/announce";
 import { api } from "../services/api";
 import { bandClass, capitalize, clock, dateTime, minutesBetween, shortId, span } from "../services/format";
@@ -23,7 +24,7 @@ const finished = (run) => run && run.status !== "running";
 // Runs start within seconds, so after a minute without one, none is coming
 const overdue = (since) => Date.now() - new Date(since) > 60000;
 
-function Header({ incident, titleRef, onResolved, onReadPostmortem }) {
+function Header({ incident, titleRef, severityNote, resolve, onReadPostmortem }) {
   const { state } = useLocation();
   const isOpen = incident.status !== "resolved";
   return (
@@ -38,10 +39,9 @@ function Header({ incident, titleRef, onResolved, onReadPostmortem }) {
               : `Resolved in ${span(minutesBetween(incident.started_at, incident.resolved_at))}. Started ${dateTime(incident.started_at)}.`}
             {" "}<code>{shortId(incident.id)}</code>
           </p>
+          {severityNote && <p className="severity-note">{severityNote}</p>}
         </div>
-        {isOpen ? (
-          <ResolveButton incident={incident} onResolved={onResolved} />
-        ) : (
+        {isOpen ? resolve : (
           <button className="button" onClick={onReadPostmortem}>Read the postmortem</button>
         )}
       </div>
@@ -64,6 +64,11 @@ function CommitCard({ commit, alertAt }) {
   );
 }
 
+const VERDICTS = {
+  yes: "Confirmed by the person who resolved it.",
+  no: "The person who resolved it said this was wrong.",
+};
+
 function Diagnosis({ incident, analysis, evidence, trace }) {
   const isOpen = incident.status !== "resolved";
   // Only offer a command for a commit we've seen in the service's history
@@ -73,6 +78,9 @@ function Diagnosis({ incident, analysis, evidence, trace }) {
     <div className="diagnosis">
       <section aria-labelledby="cause-title">
         <h2 id="cause-title">Likely cause</h2>
+        {VERDICTS[incident.resolution?.cause_correct] && (
+          <p className="verdict">{VERDICTS[incident.resolution.cause_correct]}</p>
+        )}
         {evidence.cause && <CommitCard commit={evidence.cause} alertAt={incident.started_at} />}
         {evidence.causeSha && !evidence.cause && trace && (
           <div className="commit">
@@ -104,7 +112,24 @@ function Diagnosis({ incident, analysis, evidence, trace }) {
   );
 }
 
-function Doubt({ analysis, alternatives }) {
+function Timing({ facts }) {
+  if (!facts.length) return null;
+  return (
+    <section className="timing" aria-labelledby="timing-title">
+      <h3 id="timing-title">Does the timing fit? <span className="muted">Worked out from the data, not by the AI</span></h3>
+      <dl>
+        {facts.map((fact) => (
+          <div key={fact.name}>
+            <dt>{fact.name}</dt>
+            <dd><strong>{clock(fact.at)}</strong> {fact.note}</dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+  );
+}
+
+function Doubt({ analysis, tested, alternatives }) {
   const known = typeof analysis.confidence === "number";
   if (!known && !analysis.why_it_might_be_wrong && !alternatives.length) return null;
   return (
@@ -114,6 +139,12 @@ function Doubt({ analysis, alternatives }) {
         {known && (
           <p className="confidence">
             <strong>{Math.round(analysis.confidence * 100)}%</strong> confident, by the AI's own estimate
+          </p>
+        )}
+        {tested && (
+          <p className="tested muted small">
+            In testing, this model named the right commit in {tested.correct} of {tested.runs} runs, over{" "}
+            {tested.incidents} made-up incidents.
           </p>
         )}
       </div>
@@ -153,7 +184,7 @@ function Retrying({ what }) {
   );
 }
 
-function Waiting({ run, incident }) {
+function Waiting({ run, incident, trace }) {
   if (!run && overdue(incident.updated_at)) {
     return (
       <section className="notice">
@@ -177,6 +208,7 @@ function Waiting({ run, incident }) {
       <p className="muted">
         It's checking metrics, logs and recent commits. The likely cause shows up here, usually within a minute.
       </p>
+      {trace?.length > 0 && <AgentSteps steps={trace} incident={incident} />}
     </section>
   );
 }
@@ -278,22 +310,28 @@ export default function IncidentDetail() {
   const incident = live.data && { ...live.data, ...(resolved ?? {}) };
   const isResolved = incident?.status === "resolved";
 
+  // recording the fix starts a rewrite, so any postmortem from before it is out of date
+  const recordedAt = incident?.resolution?.created_at;
+  const isCurrent = (time) => !recordedAt || new Date(time) >= new Date(recordedAt);
+  const currentPostmortem = (r) => r?.find((run) => run.kind === "postmortem" && isCurrent(run.started_at));
+
   const { data: runs, error: runsError } = usePolling(
-    () => api.runs(id), [id, isResolved], 3000,
-    (r) => finished(latest(r, "triage")) && (!isResolved || finished(latest(r, "postmortem")))
+    () => api.runs(id), [id, isResolved, recordedAt], 3000,
+    (r) => finished(latest(r, "triage")) && (!isResolved || finished(currentPostmortem(r)))
   );
   const triageRun = latest(runs, "triage");
-  const postmortemRun = latest(runs, "postmortem");
+  const postmortemRun = currentPostmortem(runs);
   // Refetching when the run changes state picks up its final results exactly once
   const runKey = `${id}:${triageRun?.status}`;
   const settled = () => finished(triageRun);
   const { data: envelope, error: analysisError } = usePolling(() => api.analysis(id), [runKey], 4000, settled);
   const { data: trace, error: traceError } = usePolling(() => api.trace(id), [runKey], 4000, settled);
   const { data: slack, error: slackError } = usePolling(() => api.slack(id), [runKey, isResolved], 6000);
-  const { data: postmortem, error: postmortemError } = usePolling(
-    () => (isResolved ? api.postmortem(id) : null), [id, isResolved, postmortemRun?.status], 3000,
-    (p) => !isResolved || Boolean(p) || postmortemRun?.status === "failed"
+  const { data: fetchedPostmortem, error: postmortemError } = usePolling(
+    () => (isResolved ? api.postmortem(id) : null), [id, isResolved, recordedAt, postmortemRun?.status], 3000,
+    (p) => !isResolved || (p && isCurrent(p.finished_at)) || postmortemRun?.status === "failed"
   );
+  const postmortem = fetchedPostmortem && isCurrent(fetchedPostmortem.finished_at) ? fetchedPostmortem : null;
   useTitle(incident?.title);
   useAnnounceRun(triageRun, {
     completed: envelope && `Likely cause found: ${envelope.analysis.root_cause}`,
@@ -318,6 +356,24 @@ export default function IncidentDetail() {
   const evidence = readEvidence(trace, analysis);
   const { logs, commits, runbook, similar } = evidence;
 
+  const onResolved = (updated) => {
+    setResolved(updated);
+    announce(isResolved
+      ? "Saved. The agent is rewriting the postmortem."
+      : "Incident resolved. The agent is writing the postmortem.");
+    titleRef.current.focus(); // the button that had focus is gone now
+  };
+
+  const resolve = (
+    <ResolveButton
+      key={incident.status}
+      incident={incident}
+      cause={/^[0-9a-f]{7,40}$/.test(evidence.cause?.sha ?? "") ? evidence.cause : null}
+      hasAnalysis={Boolean(analysis)}
+      onResolved={onResolved}
+    />
+  );
+
   let postmortemNote = "The agent is writing the postmortem. It shows up here when it's ready.";
   if (postmortemError) postmortemNote = "Couldn't load the postmortem. Trying again every few seconds.";
   else if (postmortemRun?.status === "failed") {
@@ -331,7 +387,15 @@ export default function IncidentDetail() {
       id: "postmortem",
       label: "Postmortem",
       content: postmortem ? (
-        <Markdown text={postmortem.markdown} />
+        <>
+          {!incident.resolution && (
+            <div className="unrecorded">
+              <p><strong>Nobody has said what fixed this.</strong> If the postmortem describes a fix, it's a guess.</p>
+              {resolve}
+            </div>
+          )}
+          <Markdown text={postmortem.markdown} />
+        </>
       ) : (
         <p className="muted">{postmortemNote}</p>
       ),
@@ -345,7 +409,7 @@ export default function IncidentDetail() {
     slack?.length > 0 && {
       id: "slack", label: "Slack", content: slack.map((message) => <SlackMessage key={message.id} message={message} />),
     },
-    trace?.length > 0 && { id: "steps", label: "Agent steps", content: <AgentSteps steps={trace} /> },
+    trace?.length > 0 && { id: "steps", label: "Agent steps", content: <AgentSteps steps={trace} incident={incident} analysis={analysis} /> },
     { id: "alert", label: "Alert", content: <AlertData incident={incident} /> },
   ].filter(Boolean);
 
@@ -354,29 +418,24 @@ export default function IncidentDetail() {
     document.getElementById("evidence").scrollIntoView();
     panelRef.current.focus({ preventScroll: true });
   };
-  const onResolved = (updated) => {
-    setResolved(updated);
-    announce("Incident resolved. The agent is writing the postmortem.");
-    titleRef.current.focus(); // the button that had focus is gone now
-  };
-
   let diagnosis = null;
   if (analysis) {
     diagnosis = <Diagnosis incident={incident} analysis={analysis} evidence={evidence} trace={trace} />;
   } else if (analysisError || runsError) {
     diagnosis = <Retrying what="the analysis" />;
   } else if (envelope !== undefined && runs) {
-    diagnosis = <Waiting run={triageRun} incident={incident} />;
+    diagnosis = <Waiting run={triageRun} incident={incident} trace={trace} />;
   }
 
   return (
     <>
       <Offline error={live.error} />
-      <Header incident={incident} titleRef={titleRef} onResolved={onResolved} onReadPostmortem={readPostmortem} />
+      <Header incident={incident} titleRef={titleRef} severityNote={analysis && severityNotes(incident, trace)} resolve={resolve} onReadPostmortem={readPostmortem} />
       <div className="wrap">
         {diagnosis}
         <MetricsChart incident={incident} series={evidence.series} deployAt={evidence.cause?.timestamp} />
-        {analysis && <Doubt analysis={analysis} alternatives={evidence.alternatives} />}
+        {analysis && <Timing facts={timingFacts({ incident, series: evidence.series, logs, deployAt: evidence.cause?.timestamp })} />}
+        {analysis && <Doubt analysis={analysis} tested={envelope.tested} alternatives={evidence.alternatives} />}
         <section className="section" id="evidence" aria-labelledby="evidence-title">
           <h2 id="evidence-title">{isResolved ? "Postmortem and evidence" : "Evidence"}</h2>
           {(traceError || slackError) && (

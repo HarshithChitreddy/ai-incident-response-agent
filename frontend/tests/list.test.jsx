@@ -92,3 +92,13 @@ it("leaves filters out when there's little to filter", async () => {
   await screen.findByRole("heading", { name: "3 open incidents" });
   expect(screen.queryByRole("group", { name: "Filter by severity" })).toBeNull();
 });
+
+it("points out a change blamed for several incidents, and shows just those", async () => {
+  const user = userEvent.setup();
+  const blamed = { cause_commit_sha: "9f2c41ab7e03", cause_commit_message: "Tighten payment timeout" };
+  openApp("/", { "/incidents": [...range(1, 2, blamed), ...range(3, 3)] });
+  await screen.findByText("2 incidents, same suspected change:");
+  await user.click(screen.getByRole("link", { name: "Show these 2" }));
+  expect(linksIn(/Critical/).map((a) => a.textContent)).toEqual(["Incident 1", "Incident 2"]);
+  expect(screen.queryByText(/same suspected change/)).toBeNull();
+});

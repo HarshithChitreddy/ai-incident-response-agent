@@ -25,26 +25,36 @@
   display: flex; flex-direction: column; justify-content: center; gap: 18px;
   width: 100%; max-width: calc(400px + 2 * var(--gutter)); margin: 0 auto; padding: 48px var(--gutter);
 }
-.signin-form .wordmark { margin: 0 0 12px; }
+.signin-product { margin-bottom: 12px; }
+.signin-product .wordmark { margin: 0; font-size: 1.25rem; }
 .signin-or { display: flex; align-items: center; gap: 12px; color: var(--muted); font-size: 0.875rem; }
 .signin-or::before, .signin-or::after { content: ""; flex: 1; border-top: 1px solid var(--line); }
 .form-error { color: var(--live-text); font-weight: 500; }
 .signin-art { position: relative; overflow: hidden; background: #16181b; }
 .signin-art svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 .art-line { stroke-width: 5px; vector-effect: non-scaling-stroke; }
-.art-label { position: absolute; padding-right: 14px; transform: translateX(-100%); color: #ededea; font-weight: 500; white-space: nowrap; }
+/* decoration, so sized to the picture and not to the reader's text size */
+.art-label { position: absolute; font-size: clamp(13px, 3.6vw, 16px); padding-right: 14px; transform: translateX(-100%); color: #ededea; font-weight: 500; white-space: nowrap; }
 .art-label::after {
   content: ""; position: absolute; right: -8px; top: calc(50% - 8px); width: 16px; height: 16px;
   border-radius: 50%; background: currentColor;
 }
 .art-change { left: 38.33%; top: calc(17.5% - 12px); }
 .art-change::after { background: #8db1ff; }
-.art-alert { left: 68.33%; top: calc(32% - 12px); }
+/* sits above its dot, clear of the climbing line */
+.art-alert { left: 68.33%; top: calc(32% - 38px); padding-right: 4px; }
+.art-alert::after { top: calc(50% + 18px); }
+.art-cause { left: 38.33%; top: calc(90% - 12px); }
+.art-trace { stroke-width: 3px; stroke-dasharray: 3 9; stroke-linecap: round; }
+@media (max-width: 1099px) { .art-cause, .art-trace { display: none; } }
 @media (max-width: 820px) {
   .signin { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; }
-  .signin-art { order: -1; height: 200px; }
-  .signin-form { justify-content: flex-start; padding-top: 32px; }
+  .signin-art { order: -1; height: 160px; }
+  .signin-form { justify-content: flex-start; padding-top: 28px; }
 }
+/* the form matters more than the picture when they can't both fit */
+@media (max-width: 820px) and (max-height: 700px) { .signin-art { display: none; } }
+@media (max-height: 500px) { .signin-form { justify-content: flex-start; gap: 12px; padding-block: 20px; } }
 
 /* dialog */
 .dialog {
@@ -53,4 +63,11 @@
 }
 .dialog::backdrop { background: rgb(10 11 13 / 0.6); }
 .dialog h2 { margin-bottom: 8px; }
+.choices { display: grid; gap: 2px; margin: 20px 0 0; padding: 0; border: 0; min-width: 0; }
+.choices legend { margin-bottom: 4px; padding: 0; font-weight: 600; }
+.choices legend span { margin-left: 6px; font-weight: 400; }
+.choice { display: flex; align-items: center; gap: 10px; min-height: 40px; cursor: pointer; }
+.choice input { flex: none; width: 18px; height: 18px; margin: 0; accent-color: var(--ink); }
+.choices-row { grid-template-columns: repeat(3, auto); justify-content: start; gap: 0 24px; }
+.dialog .form-error { margin-top: 16px; }
 .dialog-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; }

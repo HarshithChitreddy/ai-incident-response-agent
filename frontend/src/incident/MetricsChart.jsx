@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { clock, minutesBetween, span } from "../services/format";
 import useUrlParam from "../services/useUrlParam";
-import { alertLimit, metricsIn } from "./evidence";
+import { alertLimit, metricsIn, relevantMetric } from "./evidence";
 
 const MARGIN = { top: 60, right: 20, bottom: 32, left: 60 };
 
@@ -109,7 +109,9 @@ function Plot({ metric, rows, deployAt, alertAt, limit }) {
           {deploy !== null && !deployInView && (
             <g className="mark-change">
               <text x={MARGIN.left} y={MARGIN.top - 34}>
-                ← {width < 560 ? "Shipped" : `Change shipped ${clock(deploy)},`} {span(minutesBetween(deploy, alert))} before the alert
+                {width < 560
+                  ? `← Shipped ${span(minutesBetween(deploy, alert))} earlier`
+                  : `← Change shipped ${clock(deploy)}, ${span(minutesBetween(deploy, alert))} before the alert`}
               </text>
             </g>
           )}
@@ -140,10 +142,9 @@ function Plot({ metric, rows, deployAt, alertAt, limit }) {
 
 export default function MetricsChart({ incident, series, deployAt }) {
   const metrics = metricsIn(series);
-  const suggested = metrics.find((m) => m.alert.test(incident.alertname)) ?? metrics[0];
   const [chosen, setChosen] = useUrlParam("metric");
   const groupName = useId();
-  const metric = metrics.find((m) => m.key === chosen) ?? suggested;
+  const metric = metrics.find((m) => m.key === chosen) ?? relevantMetric(incident, metrics);
   if (!metric) return null;
 
   return (

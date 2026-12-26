@@ -32,11 +32,18 @@ class AgentRunOut(BaseModel):
     finished_at: datetime | None
 
 
+class TestedAccuracy(BaseModel):
+    correct: int
+    runs: int
+    incidents: int
+
+
 class AnalysisOut(BaseModel):
     run_id: uuid.UUID
     model: str
     finished_at: datetime | None
     analysis: dict
+    tested: TestedAccuracy | None = None  # eval score, only if this exact model was tested
 
 
 class PostmortemOut(BaseModel):

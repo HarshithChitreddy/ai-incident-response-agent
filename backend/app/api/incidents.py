@@ -2,17 +2,20 @@ import uuid
 
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Query
 from sqlalchemy import select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 from sqlalchemy.orm import selectinload
 
 from app.agents.runner import run_postmortem_for_incident
 from app.db.session import get_db, get_session_factory
-from app.models import AgentRun, Incident, SlackMessage, utcnow
+from app.models import AgentRun, Incident, Resolution, SlackMessage, utcnow
 from app.schemas.agent import AgentRunOut, AnalysisOut, PostmortemOut, TraceStepOut
-from app.schemas.incident import IncidentDetailOut, IncidentOut, IncidentSummaryOut
+from app.schemas.incident import IncidentDetailOut, IncidentSummaryOut, ResolutionIn
 from app.schemas.slack import SlackMessageOut
-
+from app.services.accuracy import tested_accuracy
+from app.services.causes import blamed_commits
 from app.services.incident_service import OPEN_STATUSES
+
 router = APIRouter(prefix="/incidents", tags=["incidents"])
 
 
@@ -35,45 +38,68 @@ async def list_incidents(
         .order_by(AgentRun.started_at)
     )
     by_id = {row.id: row for row in rows}
+    analyses: dict[uuid.UUID, tuple[uuid.UUID, dict]] = {}  # incident -> its latest completed run
     for run in runs:  # oldest first, so the latest run wins
-        row = by_id[run.incident_id]
-        row.triage_status = run.status
-        row.root_cause = (run.result or {}).get("root_cause") or row.root_cause
+        by_id[run.incident_id].triage_status = run.status
+        if run.status == "completed":
+            analyses[run.incident_id] = (run.id, run.result)
+
+    commits = await blamed_commits(db, dict(analyses.values()))
+    for incident_id, (run_id, analysis) in analyses.items():
+        by_id[incident_id].root_cause = analysis.get("root_cause")
+        if commit := commits[run_id]:
+            by_id[incident_id].cause_commit_sha = commit["sha"]
+            by_id[incident_id].cause_commit_message = commit.get("message")
     return rows
+
+
+async def _load_incident(db: AsyncSession, incident_id: uuid.UUID) -> Incident:
+    incident = await db.scalar(
+        select(Incident)
+        .options(selectinload(Incident.events), selectinload(Incident.resolution))
+        .where(Incident.id == incident_id)
+        .execution_options(populate_existing=True)
+    )
+    if incident is None:
+        raise HTTPException(status_code=404, detail="Incident not found")
+    return incident
 
 
 @router.get("/{incident_id}", response_model=IncidentDetailOut)
 async def get_incident(incident_id: uuid.UUID, db: AsyncSession = Depends(get_db)) -> Incident:
-    stmt = (
-        select(Incident)
-        .options(selectinload(Incident.events))
-        .where(Incident.id == incident_id)
-    )
-    incident = await db.scalar(stmt)
-    if incident is None:
-        raise HTTPException(status_code=404, detail="Incident not found")
-    return incident
+    return await _load_incident(db, incident_id)
 
 
-@router.post("/{incident_id}/resolve", response_model=IncidentOut)
+@router.post("/{incident_id}/resolve", response_model=IncidentDetailOut)
 async def resolve_incident(
     incident_id: uuid.UUID,
     background_tasks: BackgroundTasks,
+    body: ResolutionIn | None = None,
     db: AsyncSession = Depends(get_db),
     session_factory: async_sessionmaker = Depends(get_session_factory),
 ) -> Incident:
-    """Manually resolve an incident and generate its postmortem. Idempotent —
-    the postmortem runner skips if one already exists."""
-    incident = await db.get(Incident, incident_id)
-    if incident is None:
-        raise HTTPException(status_code=404, detail="Incident not found")
+    """Resolve an incident and write its postmortem. The body, what fixed it, is
+    optional and can be sent later for an incident that's already resolved, which
+    rewrites the postmortem. Without a body, repeating the call changes nothing."""
+    incident = await _load_incident(db, incident_id)
+    if body and incident.resolution:
+        raise HTTPException(status_code=409, detail="What fixed this incident is already recorded")
     if incident.status != "resolved":
         incident.status = "resolved"
         incident.resolved_at = utcnow()
+    if body:
+        incident.resolution = Resolution(**body.model_dump())
+    try:
         await db.commit()
-        await db.refresh(incident)
-    background_tasks.add_task(run_postmortem_for_incident, incident.id, session_factory)
-    return incident
+    except IntegrityError:  # someone else recorded it at the same moment
+        await db.rollback()
+        raise HTTPException(
+            status_code=409, detail="What fixed this incident is already recorded"
+        ) from None
+    background_tasks.add_task(
+        run_postmortem_for_incident, incident_id, session_factory, rewrite=body is not None
+    )
+    return await _load_incident(db, incident_id)
 
 
 @router.get("/{incident_id}/runs", response_model=list[AgentRunOut])
@@ -93,7 +119,13 @@ async def get_analysis(incident_id: uuid.UUID, db: AsyncSession = Depends(get_db
     run = await _latest_run(db, incident_id, kind="triage", status="completed")
     if run is None:
         raise HTTPException(status_code=404, detail="No completed analysis for this incident yet")
-    return AnalysisOut(run_id=run.id, model=run.model, finished_at=run.finished_at, analysis=run.result)
+    return AnalysisOut(
+        run_id=run.id,
+        model=run.model,
+        finished_at=run.finished_at,
+        analysis=run.result,
+        tested=tested_accuracy(run.model),
+    )
 
 
 @router.get("/{incident_id}/trace", response_model=list[TraceStepOut])

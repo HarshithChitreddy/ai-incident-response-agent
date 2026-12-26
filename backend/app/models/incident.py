@@ -6,6 +6,7 @@ from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.models.base import Base, utcnow
+from app.models.resolution import Resolution
 
 # JSONB on Postgres, plain JSON elsewhere (keeps the SQLite test harness working)
 JSONVariant = JSON().with_variant(JSONB(), "postgresql")
@@ -37,6 +38,7 @@ class Incident(Base):
         cascade="all, delete-orphan",
         order_by="AlertEvent.received_at",
     )
+    resolution: Mapped[Resolution | None] = relationship(cascade="all, delete-orphan")
 
 
 class AlertEvent(Base):

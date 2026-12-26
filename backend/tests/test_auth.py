@@ -252,3 +252,35 @@ async def test_google_callback_needs_the_browser_that_started(google):
 async def test_google_routes_are_off_until_configured(secured):
     assert (await secured.get(GOOGLE_LOGIN)).status_code == 404
     assert (await secured.get(GOOGLE_CALLBACK)).status_code == 404
+
+
+@pytest.mark.parametrize(
+    ("page", "lands_on"),
+    [
+        (f"/incidents/{MISSING_ID}?tab=logs", f"/incidents/{MISSING_ID}?tab=logs"),
+        ("/?severity=high", "/?severity=high"),
+        ("https://evil.example", "/"),
+        ("//evil.example", "/"),
+        ("/\\evil.example", "/"),
+        ("/incidents/../../evil", "/"),
+        ("/incidents/1\r\nSet-Cookie: a=b", "/"),
+    ],
+)
+async def test_google_login_returns_to_the_page_it_started_from(google, page, lands_on):
+    client, _, _ = google
+    resp = await client.get(GOOGLE_LOGIN, params={"next": page})
+    state = parse_qs(urlparse(resp.headers["location"]).query)["state"][0]
+    resp = await client.get(GOOGLE_CALLBACK, params={"code": "good-code", "state": state})
+    assert resp.headers["location"] == lands_on
+
+
+async def test_google_error_keeps_the_page(google):
+    client, _, _ = google
+    await client.get(GOOGLE_LOGIN, params={"next": "/incidents/1?tab=logs"})
+    resp = await client.get(GOOGLE_CALLBACK, params={"state": "forged"})
+    assert resp.headers["location"] == "/incidents/1?tab=logs&login_error=expired"
+
+
+@pytest.mark.parametrize("packed", ["", "!!!", "a", "_w", "Ly9ldmlsLmV4YW1wbGU"])
+def test_a_tampered_return_page_falls_back_to_home(packed):
+    assert google_auth.unpack_page(packed) == "/"

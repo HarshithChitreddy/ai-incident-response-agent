@@ -73,3 +73,33 @@ it("moves between tabs with the arrow keys and opens the tab in the URL", async 
   expect(document.activeElement).toBe(logs);
   expect(logs.getAttribute("aria-selected")).toBe("true");
 });
+
+it("sends what fixed it, and whether the AI was right", async () => {
+  const user = userEvent.setup();
+  openApp(path, { ...healthy(), "/resolve": { ...item, status: "resolved", resolved_at: NOW } });
+  await screen.findByText("Tighten payment timeout");
+  await user.click(screen.getByRole("button", { name: "Mark as resolved" }));
+  await user.click(screen.getByRole("radio", { name: `Rolled back ${COMMIT.sha}` }));
+  await user.click(screen.getByRole("radio", { name: "Yes" }));
+  await user.click(screen.getAllByRole("button", { name: "Mark as resolved" }).at(-1));
+  await screen.findByRole("button", { name: "Read the postmortem" });
+  const [, options] = fetch.mock.calls.find(([url]) => String(url).endsWith("/resolve"));
+  expect(JSON.parse(options.body)).toEqual({
+    how: "rollback", commit: COMMIT.sha, note: "", cause_correct: "yes",
+  });
+});
+
+it("flags a postmortem when nobody recorded the fix", async () => {
+  const resolved = { ...item, status: "resolved", resolved_at: NOW };
+  openApp(path, {
+    ...healthy(), [path]: resolved, "/runs": [run("postmortem", "completed"), run("triage", "completed")],
+    "/postmortem": { markdown: "# Postmortem", finished_at: NOW },
+  });
+  await screen.findByText("Nobody has said what fixed this.");
+  screen.getByRole("button", { name: "Record what fixed it" });
+});
+
+it("shows not found for an ID that can't exist", async () => {
+  openApp("/incidents/b0666175", { "/incidents/b0666175": 422 });
+  await screen.findByRole("heading", { level: 1, name: /not|find|exist/i });
+});

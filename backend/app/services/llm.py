@@ -332,7 +332,6 @@ _SCENARIOS: dict[str, dict[str, Any]] = {
             "The 2s gateway deadline sat below the upstream's ~2.1s p50, so most authorization "
             "calls timed out; 3-attempt retries without backoff tripled request volume."
         ),
-        "resolution": "Rolled back to the prior release, restoring the 5s timeout.",
         "action_items": [
             "Add a canary stage gating deploys on checkout error rate.",
             "Require backoff + jitter on all retry wrappers (lint rule).",
@@ -362,7 +361,6 @@ _SCENARIOS: dict[str, dict[str, Any]] = {
             "The pool max was cut from 20 to 5 to reduce idle RDS connections, but peak "
             "concurrency on {service} needs ~12 connections, so requests queued until they timed out."
         ),
-        "resolution": "Hotfixed the pool max back to 20; queued requests drained within minutes.",
         "action_items": [
             "Load-test connection pool changes against peak concurrency before deploy.",
             "Alert on pool wait time, not just idle-connection count.",
@@ -391,7 +389,6 @@ _SCENARIOS: dict[str, dict[str, Any]] = {
             "Synonym expansion multiplied each query into many sub-clauses, pushing parse and "
             "scoring time on {service} well past the latency budget."
         ),
-        "resolution": "Disabled synonym expansion behind its feature flag; p95 recovered.",
         "action_items": [
             "Cap synonym fan-out per query term.",
             "Add a latency regression check to the search load-test suite.",
@@ -420,7 +417,6 @@ _SCENARIOS: dict[str, dict[str, Any]] = {
             "The new in-process cache of user embeddings had no size bound or eviction, so "
             "memory on {service} grew with every unique user served."
         ),
-        "resolution": "Replaced the unbounded cache with an LRU capped at 50k entries.",
         "action_items": [
             "Require size bounds and eviction on all in-process caches.",
             "Alert on memory growth rate, not just absolute usage.",
@@ -470,15 +466,19 @@ def _render_postmortem(scenario: dict[str, Any], service: str, payload: dict[str
         timeline = [e for e in timeline if start <= (e.get("at") or "") <= end]
     timeline_md = "\n".join(f"- {_hhmm(e.get('at'))} — {e.get('event')}" for e in timeline)
     actions = "\n".join(f"{i}. {a}" for i, a in enumerate(scenario["action_items"], 1))
+    resolution = payload.get("resolution") or {}
     root_cause = analysis.get("root_cause") or f"Commit {scenario['default_commit']}."
+    root_cause = f"{root_cause} {scenario['mechanism'].format(service=service)}"
+    if resolution.get("cause_correct") == "no":
+        root_cause = "Not confirmed. The responder said the agent's suggested cause was wrong."
     return (
         f"# Postmortem: {alertname} on {service}\n\n"
         f"## Summary\n{incident.get('title') or alertname + ' on ' + service}. "
         f"{incident.get('description') or ''}\n\n"
         f"## Timeline (UTC)\n{timeline_md}\n\n"
-        f"## Root Cause\n{root_cause} {scenario['mechanism'].format(service=service)}\n\n"
+        f"## Root Cause\n{root_cause}\n\n"
         f"## Impact\n{analysis.get('user_impact') or scenario['user_impact'].format(service=service)}\n\n"
-        f"## Resolution\n{scenario['resolution']}\n\n"
+        "## Resolution\nNot recorded.\n\n"
         f"## Action Items\n{actions}\n\n"
         f"## Prevention\n{scenario['prevention']}\n"
     )

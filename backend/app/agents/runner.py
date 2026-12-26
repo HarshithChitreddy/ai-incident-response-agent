@@ -22,7 +22,7 @@ from app.services.slack import (
     build_incident_resolved_message,
 )
 from app.tools.base import ToolContext
-from app.tools.generation import generate_postmortem, generate_slack_brief
+from app.tools.generation import generate_postmortem, generate_slack_brief, state_resolution
 
 logger = logging.getLogger(__name__)
 
@@ -113,13 +113,17 @@ async def run_postmortem_for_incident(
     incident_id,
     session_factory: async_sessionmaker[AsyncSession] | None = None,
     llm: LLMClient | None = None,
+    rewrite: bool = False,
 ) -> None:
+    """`rewrite` replaces an existing postmortem, once someone has said what the fix was."""
     factory = session_factory or _default_factory()
     llm = llm or get_llm_client()
 
     async with factory() as db:
         incident = await db.scalar(
-            select(Incident).options(selectinload(Incident.events)).where(Incident.id == incident_id)
+            select(Incident)
+            .options(selectinload(Incident.events), selectinload(Incident.resolution))
+            .where(Incident.id == incident_id)
         )
         if incident is None:
             logger.warning("postmortem requested for unknown incident %s", incident_id)
@@ -133,7 +137,7 @@ async def run_postmortem_for_incident(
                 AgentRun.status == "completed",
             )
         )
-        if existing is not None:
+        if existing is not None and not rewrite:
             return
 
         analysis = await _latest_analysis(db, incident) or {
@@ -164,24 +168,25 @@ async def run_postmortem_for_incident(
                 tokens_in=resp.usage.get("input_tokens", 0),
                 tokens_out=resp.usage.get("output_tokens", 0),
             )
-            slack = SlackService(db, get_settings())
-            message = await slack.post(
-                incident.id,
-                "incident_resolved",
-                build_incident_resolved_message(incident, postmortem_ready=True),
-            )
-            await tracer.record(
-                "notification",
-                "post_slack_message",
-                {"kind": "incident_resolved", "channel": message.channel},
-                {
-                    "transport": message.transport,
-                    "delivered": message.delivered,
-                    "message_id": str(message.id),
-                },
-            )
+            if existing is None:  # the channel already heard about a rewritten one
+                slack = SlackService(db, get_settings())
+                message = await slack.post(
+                    incident.id,
+                    "incident_resolved",
+                    build_incident_resolved_message(incident, postmortem_ready=True),
+                )
+                await tracer.record(
+                    "notification",
+                    "post_slack_message",
+                    {"kind": "incident_resolved", "channel": message.channel},
+                    {
+                        "transport": message.transport,
+                        "delivered": message.delivered,
+                        "message_id": str(message.id),
+                    },
+                )
 
-            run.result = {"markdown": resp.text}
+            run.result = {"markdown": state_resolution(resp.text, incident.resolution)}
             run.status = "completed"
             run.finished_at = utcnow()
             await db.commit()

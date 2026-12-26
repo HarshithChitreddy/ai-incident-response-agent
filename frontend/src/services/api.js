@@ -15,13 +15,14 @@ async function request(path, options) {
 
 async function get(path) {
   const res = await request(path);
-  if (res.status === 404) return null; // not-yet-available resources (analysis, postmortem)
+  // 404: not there (yet). 422: an id that can't exist, such as a mistyped link
+  if (res.status === 404 || res.status === 422) return null;
   if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);
   return res.json();
 }
 
 export const LIST_LIMIT = 200; // the most the API returns at once
-export const GOOGLE_LOGIN_URL = `${BASE}/auth/google/login`;
+export const googleLoginUrl = (page) => `${BASE}/auth/google/login?next=${encodeURIComponent(page)}`;
 
 export const api = {
   session: () => get("/auth/session"),
@@ -55,9 +56,13 @@ export const api = {
   slack: (id) => get(`/incidents/${id}/slack`),
   postmortem: (id) => get(`/incidents/${id}/postmortem`),
   runs: (id) => get(`/incidents/${id}/runs`),
-  resolve: async (id) => {
-    const res = await request(`/incidents/${id}/resolve`, { method: "POST" });
-    if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);
+  // `resolution` is what fixed it, if anyone said
+  resolve: async (id, resolution) => {
+    const res = await request(`/incidents/${id}/resolve`, {
+      method: "POST",
+      ...(resolution && { headers: { "Content-Type": "application/json" }, body: JSON.stringify(resolution) }),
+    });
+    if (!res.ok) throw Object.assign(new Error(`${res.status} ${res.statusText}`), { status: res.status });
     return res.json();
   },
 };
