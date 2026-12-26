@@ -1,7 +1,7 @@
 import json
 
 import pytest
-from app.models import Resolution
+from app.models import Incident, Resolution, utcnow
 from app.tools.generation import state_resolution
 from tests.factories import make_alert, make_webhook
 
@@ -80,3 +80,26 @@ def test_accuracy_is_only_given_for_a_tested_model():
     assert tested_accuracy("gemini-3.5-flash-lite")["runs"] == 36
     assert tested_accuracy("mock/gemini-3.5-flash-lite") is None
     assert json.dumps(tested_accuracy("other")) == "null"
+
+
+async def test_steps_for_a_rejected_cause_are_kept_from_the_model():
+    from app.services.llm import MockLLMClient
+    from app.tools.generation import generate_postmortem
+
+    sent = []
+
+    class Recorder(MockLLMClient):
+        async def create_message(self, **kwargs):
+            sent.append(kwargs["messages"][0]["content"])
+            return await super().create_message(**kwargs)
+
+    analysis = {"root_cause": "The deploy", "recommended_runbook_steps": ["Roll back the deploy"]}
+    for verdict in ("yes", "no"):
+        incident = Incident(
+            alertname="HighErrorRate", service="checkout-service", title="t", description="",
+            severity="critical", status="resolved", started_at=utcnow(), resolved_at=utcnow(),
+            resolution=Resolution(how="self", cause_correct=verdict),
+        )
+        await generate_postmortem(Recorder(), incident, analysis, [])
+    assert "Roll back the deploy" in sent[0]
+    assert "Roll back the deploy" not in sent[1]

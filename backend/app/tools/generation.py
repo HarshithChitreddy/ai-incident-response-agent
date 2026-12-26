@@ -113,9 +113,13 @@ async def generate_postmortem(
     analysis: dict[str, Any],
     timeline: list[dict[str, Any]],
 ) -> LLMResponse:
+    keys = _ANALYSIS_KEYS
+    if incident.resolution and incident.resolution.cause_correct == "no":
+        # the steps act on the rejected cause, and models repeat them if they see them
+        keys = ("root_cause", "user_impact")
     payload = {
         "incident": _incident_context(incident),
-        "analysis": {k: analysis.get(k) for k in _ANALYSIS_KEYS},
+        "analysis": {k: analysis.get(k) for k in keys},
         "timeline": timeline,
         "resolution": _resolution_context(incident.resolution),
     }

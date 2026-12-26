@@ -72,7 +72,7 @@
 }
 .live-cause p { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
 .live-card strong { font-weight: 600; }
-.row-note { position: relative; margin-top: 2px; font-size: 0.875rem; color: var(--high-text); pointer-events: none; }
+.row-note { position: relative; margin-top: 2px; font-size: 0.875rem; color: var(--ink); pointer-events: none; }
 .band-critical { --band: var(--live); }
 .band-high { --band: var(--high); }
 .band-other { --band: var(--calm); }
