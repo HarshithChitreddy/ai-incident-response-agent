@@ -1,5 +1,6 @@
 import { Fragment, useEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
+import Filters from "../components/Filters";
 import Offline from "../components/Offline";
 import PageTitle from "../components/PageTitle";
 import { announce } from "../services/announce";
@@ -7,9 +8,9 @@ import { api, LIST_LIMIT } from "../services/api";
 import { bandClass, capitalize, dateTime, minutesBetween, shortId, span } from "../services/format";
 import usePolling from "../services/usePolling";
 import useTitle from "../services/useTitle";
-import useUrlParam from "../services/useUrlParam";
+import useUrlParam, { useClearUrlParams } from "../services/useUrlParam";
 
-const MAX_CARDS = 3;
+const MAX_CARDS = 3; // also the most a page can hold before filters are worth showing
 const GROUP_PREVIEW = 10;
 const RECENT = 5;
 const SEVERITY_ORDER = ["critical", "high", "warning", "medium", "low"];
@@ -40,6 +41,14 @@ function matches(incident, query) {
   return query.toLowerCase().split(/\s+/).every((word) => text.includes(word));
 }
 
+const teamOf = (incident) => incident.labels?.team ?? "";
+
+// Every value in `all`, with how many incidents in `shown` have it
+function tally(all, shown, valueOf) {
+  return [...new Set(all.map(valueOf))].filter(Boolean)
+    .map((value) => ({ value, count: shown.filter((i) => valueOf(i) === value).length }));
+}
+
 function IncidentLink({ incident, ...props }) {
   const { search } = useLocation();
   return <Link to={`/incidents/${incident.id}`} state={{ listSearch: search }} {...props} />;
@@ -64,10 +73,10 @@ function LiveCard({ incident }) {
   );
 }
 
-function SeverityGroup({ severity, incidents, searching }) {
+function SeverityGroup({ severity, incidents, showAll }) {
   const [expanded, setExpanded] = useState(false);
   // critical ones are never hidden behind a button
-  const short = !expanded && !searching && severity !== "critical" && incidents.length > GROUP_PREVIEW;
+  const short = !expanded && !showAll && severity !== "critical" && incidents.length > GROUP_PREVIEW;
   const shown = short ? incidents.slice(0, GROUP_PREVIEW) : incidents;
   const titleId = `severity-${severity}`;
   return (
@@ -202,6 +211,9 @@ function useAnnounceNew(open) {
 export default function IncidentList() {
   const { data, error } = usePolling(() => api.incidents(), []);
   const [query, setQuery] = useUrlParam("q");
+  const [severity, setSeverity] = useUrlParam("severity");
+  const [team, setTeam] = useUrlParam("team");
+  const clearAll = useClearUrlParams("q", "severity", "team");
   const [viewParam] = useUrlParam("view");
   const view = viewParam === "resolved" ? "resolved" : "open";
   useAnnounceNew(data?.open);
@@ -217,12 +229,21 @@ export default function IncidentList() {
   }
 
   const search = query.trim();
-  const found = (list) => (search ? list.filter((i) => matches(i, search)) : list);
+  const narrowed = Boolean(search || severity || team);
+  const found = (list, { bySeverity = true, byTeam = true } = {}) => list.filter((i) =>
+    (!search || matches(i, search))
+    && (!bySeverity || !severity || i.severity === severity)
+    && (!byTeam || !team || teamOf(i) === team));
   const open = [...found(data.open)].sort(byUrgency);
   const resolved = found(data.resolved);
   const repeats = groupBy(resolved, (i) => i.fingerprint);
+  const inView = data[view];
+  const severities = tally(inView, found(inView, { bySeverity: false }), (i) => i.severity)
+    .sort((a, b) => rank(a.value) - rank(b.value));
+  const teams = tally(inView, found(inView, { byTeam: false }), teamOf)
+    .sort((a, b) => a.value.localeCompare(b.value));
   const isEmpty = !data.open.length && !data.resolved.length;
-  // decided before searching, so the layout doesn't change shape while typing
+  // decided before searching or filtering, so the layout doesn't change shape along the way
   const asCards = data.open.length <= MAX_CARDS;
 
   let heading = "No open incidents";
@@ -252,12 +273,23 @@ export default function IncidentList() {
           )}
         </div>
         {!isEmpty && <ViewSwitch view={view} open={open} resolved={resolved} />}
+        {(inView.length > MAX_CARDS || severity || team) && (
+          <Filters
+            severities={severities} severity={severity} onSeverity={setSeverity}
+            teams={teams} team={team} onTeam={setTeam}
+          />
+        )}
         <p className="sr-only" role="status">
-          {search && `Found ${open.length} open and ${resolved.length} resolved`}
+          {narrowed && `Found ${open.length} open and ${resolved.length} resolved`}
         </p>
 
-        {search && (view === "open" ? open : resolved).length === 0 && (
-          <p className="muted">No {view} incidents match “{search}”.</p>
+        {narrowed && (view === "open" ? open : resolved).length === 0 && (
+          <div className="no-match">
+            <p className="muted">
+              No {view} incidents match {[search && `“${search}”`, (severity || team) && "these filters"].filter(Boolean).join(" and ")}.
+            </p>
+            <button type="button" className="button" onClick={clearAll}>Clear search and filters</button>
+          </div>
         )}
 
         {view === "open" && open.length > 0 && (asCards ? (
@@ -266,11 +298,11 @@ export default function IncidentList() {
           </div>
         ) : (
           groupBy(open, (i) => i.severity).map(([severity, incidents]) => (
-            <SeverityGroup key={severity} severity={severity} incidents={incidents} searching={Boolean(search)} />
+            <SeverityGroup key={severity} severity={severity} incidents={incidents} showAll={narrowed} />
           ))
         ))}
 
-        {view === "open" && asCards && !search && repeats.length > 0 && (
+        {view === "open" && asCards && !narrowed && repeats.length > 0 && (
           <section className="recent" aria-labelledby="recent-title">
             <h2 id="recent-title">Recently resolved</h2>
             <ResolvedTable groups={repeats.slice(0, RECENT)} label="Recently resolved" />
@@ -280,7 +312,7 @@ export default function IncidentList() {
         {view === "resolved" && resolved.length > 0 && (
           <ResolvedTable groups={repeats} label="Resolved incidents" />
         )}
-        {view === "resolved" && !search && !resolved.length && (
+        {view === "resolved" && !narrowed && !resolved.length && (
           <p className="muted">Nothing has been resolved yet.</p>
         )}
       </div>

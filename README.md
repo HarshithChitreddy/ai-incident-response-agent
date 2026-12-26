@@ -195,7 +195,7 @@ curl localhost:8000/api/v1/incidents/<id>/postmortem     # markdown postmortem
 *Sample incidents analyzed by Gemini 3.5 Flash Lite.*
 
 The home page puts the most serious open incidents first, with resolved ones a click away and
-repeats of the same alert combined.
+repeats of the same alert combined. Longer lists can be filtered by severity and team.
 
 An incident's page follows the questions a responder asks: what broke, what to do next, how we know,
 and whether the answer could be wrong. The chart puts the suspect change and the alert on the
@@ -220,7 +220,7 @@ The dashboard has its own tests, for failure states, focus, polling and the char
 ```bash
 cd frontend
 npm ci
-npm test          # 22 tests
+npm test          # 24 tests
 ```
 
 ### End-to-end smoke test
@@ -251,7 +251,7 @@ backend/app/
   services/   LLM seam (mock/real), Slack service, incident ingestion
   models/     SQLAlchemy: incidents, events, runs, trace steps, slack messages
 backend/tests/  107 pytest tests
-frontend/tests/ 22 Vitest tests
+frontend/tests/ 24 Vitest tests
 frontend/       React dashboard (Vite, nginx + /api proxy in docker)
 data/           synthetic alerts/logs/metrics/commits, runbooks, eval set
 scripts/        send_alert.py — webhook simulator; smoke_test.py — live stack smoke test

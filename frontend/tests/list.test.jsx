@@ -67,3 +67,28 @@ it("keeps the search and view after opening an incident and going back", async (
   expect((await screen.findByRole("searchbox")).value).toBe("pool");
   expect(screen.getByRole("link", { name: "Resolved 1" }).getAttribute("aria-current")).toBe("page");
 });
+
+it("filters by severity and team together, with counts that respect each other", async () => {
+  const user = userEvent.setup();
+  openApp("/", { "/incidents": [
+    ...range(1, 2, { labels: { team: "payments" } }),
+    ...range(3, 2, { labels: { team: "search" } }),
+    numbered(5, { severity: "low", labels: { team: "search" } }),
+  ] });
+  await user.selectOptions(await screen.findByRole("combobox", { name: "Team" }), "search");
+  screen.getByRole("button", { name: "All 3" });
+  await user.click(screen.getByRole("button", { name: "Low 1" }));
+  expect(screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent)).toEqual(["Low 1"]);
+  screen.getByRole("link", { name: "Open 1" });
+
+  await user.selectOptions(screen.getByRole("combobox"), "payments");
+  screen.getByText("No open incidents match these filters.");
+  await user.click(screen.getByRole("button", { name: "Clear search and filters" }));
+  screen.getByRole("link", { name: "Open 5" });
+});
+
+it("leaves filters out when there's little to filter", async () => {
+  openApp("/", { "/incidents": range(1, 3) });
+  await screen.findByRole("heading", { name: "3 open incidents" });
+  expect(screen.queryByRole("group", { name: "Filter by severity" })).toBeNull();
+});

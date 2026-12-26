@@ -86,5 +86,6 @@ button, input, select { font: inherit; color: inherit; }
   .tabs button[aria-selected="true"], .view-switch a[aria-current] { border-bottom-color: Highlight; }
   .metric-picker label { border-color: Canvas; }
   .metric-picker label:has(:checked) { border-color: Highlight; }
+  .filter[aria-pressed="true"] { forced-color-adjust: none; background: Highlight; color: HighlightText; }
   .live-card, .band, .severity-title-critical, .next, .command { border: 1px solid CanvasText; }
 }
