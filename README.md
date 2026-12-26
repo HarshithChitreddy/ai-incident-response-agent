@@ -194,10 +194,14 @@ curl localhost:8000/api/v1/incidents/<id>/postmortem     # markdown postmortem
 
 *Sample incidents analyzed by Gemini 3.5 Flash Lite.*
 
-Incident detail shows the AI analysis (confidence bar, competing candidates, "why this
-might be wrong"), the retrieved runbook with matched sections, the agent's reasoning
-trace with expandable tool inputs/outputs and token counts, the Slack feed rendered as
-Block Kit, and the postmortem.
+The home page puts the most serious open incidents first, with resolved ones a click away and
+repeats of the same alert combined. Longer lists can be filtered by severity and team.
+
+An incident's page follows the questions a responder asks: what broke, what to do next, how we know,
+and whether the answer could be wrong. The chart puts the suspect change and the alert on the
+same timeline as the metric. Logs, commits, the runbook, similar incidents, the Slack message,
+the postmortem and every agent step are in the tabs below it. It works on phones, by keyboard,
+and in light and dark mode.
 
 ## Tests
 
@@ -205,11 +209,19 @@ Block Kit, and the postmortem.
 cd backend
 python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements-dev.txt
-pytest            # 72 tests: webhook, tools, agent flow, RAG relevance, ML, Slack
+pytest            # 107 tests: webhook, tools, agent flow, RAG relevance, ML, Slack
 ```
 
 Tests run on in-memory SQLite with mock LLM forced on — no infra, no tokens. RAG tests
 run real MiniLM embeddings and assert retrieval relevance per alert class.
+
+The dashboard has its own tests, for failure states, focus, polling and the chart:
+
+```bash
+cd frontend
+npm ci
+npm test          # 24 tests
+```
 
 ### End-to-end smoke test
 
@@ -225,7 +237,7 @@ docker compose down
 The smoke test checks that the frontend serves HTML, the backend is healthy, a
 firing Alertmanager webhook creates an incident, and mock triage completes with an
 analysis. The first run may download the local runbook embedding model. CI runs this
-smoke test after the backend tests and frontend build.
+smoke test after the backend tests, frontend tests and frontend build.
 
 ## Project structure
 
@@ -238,7 +250,8 @@ backend/app/
   ml/         severity model training/inference + 12-case agent eval harness
   services/   LLM seam (mock/real), Slack service, incident ingestion
   models/     SQLAlchemy: incidents, events, runs, trace steps, slack messages
-backend/tests/  104 pytest tests
+backend/tests/  107 pytest tests
+frontend/tests/ 24 Vitest tests
 frontend/       React dashboard (Vite, nginx + /api proxy in docker)
 data/           synthetic alerts/logs/metrics/commits, runbooks, eval set
 scripts/        send_alert.py — webhook simulator; smoke_test.py — live stack smoke test
@@ -254,5 +267,5 @@ scripts/        send_alert.py — webhook simulator; smoke_test.py — live stac
 >   with per-section markdown chunking, plus a trained scikit-learn severity classifier
 >   (**86.9% accuracy / 0.85 macro-F1**) served behind a heuristic-fallback interface.
 > - Designed a mock-LLM seam replicating Claude's wire format, enabling token-free
->   end-to-end testing of the full agent loop (104 pytest tests), with per-step agent
+>   end-to-end testing of the full agent loop (107 pytest tests), with per-step agent
 >   traces persisted to PostgreSQL and rendered in a React ops dashboard.

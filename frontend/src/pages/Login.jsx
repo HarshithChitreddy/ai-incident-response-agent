@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { api, GOOGLE_LOGIN_URL } from "../services/api";
+import useTitle from "../services/useTitle";
 
 const GOOGLE_ERRORS = {
   not_allowed: "That Google account doesn't have access.",
@@ -8,6 +9,24 @@ const GOOGLE_ERRORS = {
   failed: "Google sign-in failed. Try again.",
 };
 
+// What the product does, in one line: a deploy goes out, the errors climb, an alert fires
+function DeployStory() {
+  return (
+    <>
+      <svg viewBox="0 0 600 400" preserveAspectRatio="none">
+        <path d="M230 318 L275 296 L320 236 L365 176 L410 128 L460 108 L520 98 L600 94 L600 400 L230 400 Z" fill="#a9161c" />
+        <g fill="none" strokeLinejoin="round">
+          <path className="art-line" d="M0 318 L60 314 L110 320 L170 315 L230 318" stroke="#a6aab1" />
+          <path className="art-line" d="M230 318 L275 296 L320 236 L365 176 L410 128 L460 108 L520 98 L600 94" stroke="#fff" />
+          <path className="art-line" d="M230 70 V400" stroke="#8db1ff" />
+        </g>
+      </svg>
+      <span className="art-label art-change">A change ships</span>
+      <span className="art-label art-alert">An alert fires</span>
+    </>
+  );
+}
+
 function googleError() {
   const code = new URLSearchParams(window.location.search).get("login_error");
   return GOOGLE_ERRORS[code] ?? "";
@@ -15,7 +34,7 @@ function googleError() {
 
 function GoogleLogo() {
   return (
-    <svg viewBox="0 0 48 48" width="16" height="16" aria-hidden="true">
+    <svg viewBox="0 0 48 48" width="18" height="18" aria-hidden="true">
       <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z" />
       <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z" />
       <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24s.92 7.54 2.56 10.78l7.97-6.19z" />
@@ -25,13 +44,16 @@ function GoogleLogo() {
 }
 
 export default function Login({ googleEnabled, onSignedIn }) {
+  useTitle("Sign in");
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState(googleError);
   const [busy, setBusy] = useState(false);
 
   // drop ?login_error so a refresh or later sign-out doesn't show it again
-  useEffect(() => window.history.replaceState(null, "", window.location.pathname), []);
+  useEffect(() => {
+    window.history.replaceState(null, "", window.location.pathname);
+  }, []);
 
   const submit = async (event) => {
     event.preventDefault();
@@ -47,38 +69,50 @@ export default function Login({ googleEnabled, onSignedIn }) {
   };
 
   return (
-    <form className="login panel" onSubmit={submit}>
-      <h1>Sign in</h1>
-      {googleEnabled && (
-        <>
-          <a className="google-btn" href={GOOGLE_LOGIN_URL}>
-            <GoogleLogo />
-            Sign in with Google
-          </a>
-          <div className="login-or">or</div>
-        </>
-      )}
-      <label htmlFor="username">Username</label>
-      <input
-        id="username"
-        autoComplete="username"
-        autoCapitalize="none"
-        autoFocus
-        required
-        value={username}
-        onChange={(event) => setUsername(event.target.value)}
-      />
-      <label htmlFor="password">Password</label>
-      <input
-        id="password"
-        type="password"
-        autoComplete="current-password"
-        required
-        value={password}
-        onChange={(event) => setPassword(event.target.value)}
-      />
-      {error && <p className="login-error" role="alert">{error}</p>}
-      <button className="resolve-btn" disabled={busy}>{busy ? "signing in…" : "sign in"}</button>
-    </form>
+    <main className="signin">
+      <form className="signin-form" onSubmit={submit}>
+        <div className="wordmark">Incident Response Agent</div>
+        <h1>Sign in</h1>
+        {error && <p className="form-error" role="alert">{error}</p>}
+        {googleEnabled && (
+          <>
+            <a className="button" href={GOOGLE_LOGIN_URL}>
+              <GoogleLogo />
+              Sign in with Google
+            </a>
+            <div className="signin-or">or</div>
+          </>
+        )}
+        <div className="field">
+          <label htmlFor="username">Username</label>
+          <input
+            id="username"
+            className="input"
+            autoComplete="username"
+            autoCapitalize="none"
+            autoFocus
+            required
+            value={username}
+            onChange={(event) => setUsername(event.target.value)}
+          />
+        </div>
+        <div className="field">
+          <label htmlFor="password">Password</label>
+          <input
+            id="password"
+            className="input"
+            type="password"
+            autoComplete="current-password"
+            required
+            value={password}
+            onChange={(event) => setPassword(event.target.value)}
+          />
+        </div>
+        <button className="button button-primary" disabled={busy}>
+          {busy ? "Signing in…" : "Sign in"}
+        </button>
+      </form>
+      <div className="signin-art" aria-hidden="true"><DeployStory /></div>
+    </main>
   );
 }

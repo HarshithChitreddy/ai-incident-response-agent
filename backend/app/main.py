@@ -3,9 +3,10 @@ from contextlib import asynccontextmanager
 
 from fastapi import Depends, FastAPI
 
+from app.agents.runner import fail_interrupted_runs
 from app.api import alerts, auth, incidents
 from app.config import get_settings
-from app.db.session import engine
+from app.db.session import engine, get_session_factory
 from app.models import Base
 from app.services.auth import require_session, require_webhook_secret
 
@@ -23,6 +24,7 @@ async def lifespan(app: FastAPI):
     # the schema starts churning after Phase 2
     async with engine.begin() as conn:
         await conn.run_sync(Base.metadata.create_all)
+    await fail_interrupted_runs(get_session_factory())
     yield
     await engine.dispose()
 

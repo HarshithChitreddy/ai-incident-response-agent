@@ -32,6 +32,13 @@ class IncidentOut(BaseModel):
     updated_at: datetime
 
 
+class IncidentSummaryOut(IncidentOut):
+    """A list row: the incident plus what its latest triage concluded."""
+
+    triage_status: str | None = None  # running | completed | failed; None if never triaged
+    root_cause: str | None = None
+
+
 class IncidentDetailOut(IncidentOut):
     events: list[AlertEventOut]
 

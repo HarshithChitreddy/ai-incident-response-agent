@@ -20,22 +20,35 @@ async function get(path) {
   return res.json();
 }
 
+export const LIST_LIMIT = 200; // the most the API returns at once
 export const GOOGLE_LOGIN_URL = `${BASE}/auth/google/login`;
 
 export const api = {
   session: () => get("/auth/session"),
   login: async (username, password) => {
-    const res = await fetch(`${BASE}/auth/login`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ username, password }),
-    });
+    let res;
+    try {
+      res = await fetch(`${BASE}/auth/login`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ username, password }),
+      });
+    } catch {
+      throw new Error("Can't reach the server. Check your connection and try again.");
+    }
     if (res.ok) return;
     const body = await res.json().catch(() => null);
     throw new Error(typeof body?.detail === "string" ? body.detail : `${res.status} ${res.statusText}`);
   },
   logout: () => fetch(`${BASE}/auth/logout`, { method: "POST" }),
-  incidents: (status) => get(`/incidents${status ? `?status=${status}` : ""}`),
+  // fetched apart, so a long history can't push an old open incident past the limit
+  incidents: async () => {
+    const [open, resolved] = await Promise.all([
+      get(`/incidents?status=open&limit=${LIST_LIMIT}`),
+      get(`/incidents?status=resolved&limit=${LIST_LIMIT}`),
+    ]);
+    return { open, resolved };
+  },
   incident: (id) => get(`/incidents/${id}`),
   analysis: (id) => get(`/incidents/${id}/analysis`),
   trace: (id) => get(`/incidents/${id}/trace`),

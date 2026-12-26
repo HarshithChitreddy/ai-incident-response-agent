@@ -1,54 +1,39 @@
-// Minimal markdown renderer for agent-generated postmortems/runbooks:
-// headings, lists, bold, inline code. Deliberately dependency-free.
+// Minimal renderer for agent-written postmortems and runbooks: headings, lists,
+// bold and inline code. Deliberately dependency-free.
 
-function inline(text, key) {
-  const parts = text.split(/(\*\*[^*]+\*\*|`[^`]+`)/g).filter(Boolean);
-  return parts.map((part, i) => {
-    if (part.startsWith("**") && part.endsWith("**")) {
-      return <strong key={`${key}-${i}`}>{part.slice(2, -2)}</strong>;
-    }
-    if (part.startsWith("`") && part.endsWith("`")) {
-      return <code key={`${key}-${i}`}>{part.slice(1, -1)}</code>;
-    }
+function inline(text) {
+  return text.split(/(\*\*[^*]+\*\*|`[^`]+`)/g).map((part, i) => {
+    if (/^\*\*[^*]+\*\*$/.test(part)) return <strong key={i}>{part.slice(2, -2)}</strong>;
+    if (/^`[^`]+`$/.test(part)) return <code key={i}>{part.slice(1, -1)}</code>;
     return part;
   });
 }
 
-export default function Markdown({ text }) {
-  if (!text) return null;
-  const lines = text.split("\n");
+function parse(text) {
   const blocks = [];
-  let list = null;
-
-  const flushList = () => {
-    if (list) {
-      blocks.push(
-        <ul key={`ul-${blocks.length}`}>
-          {list.map((item, i) => (
-            <li key={i}>{inline(item, `li-${blocks.length}-${i}`)}</li>
-          ))}
-        </ul>
-      );
-      list = null;
+  for (const raw of text.split("\n")) {
+    const line = raw.trim();
+    const item = line.match(/^(?:([-*•])|\d+\.)\s+(.*)/);
+    const heading = line.match(/^(#{1,4})\s+(.*)/);
+    if (item) {
+      const Tag = item[1] ? "ul" : "ol";
+      if (blocks.at(-1)?.Tag !== Tag) blocks.push({ Tag, items: [] });
+      blocks.at(-1).items.push(item[2]);
+    } else if (heading) {
+      blocks.push({ Tag: heading[1].length === 1 ? "h2" : "h3", text: heading[2] });
+    } else if (line) {
+      blocks.push({ Tag: "p", text: line });
     }
-  };
+  }
+  return blocks;
+}
 
-  lines.forEach((raw, idx) => {
-    const line = raw.trimEnd();
-    const listMatch = line.match(/^\s*(?:[-*•]|\d+\.)\s+(.*)/);
-    if (listMatch) {
-      list = list || [];
-      list.push(listMatch[1]);
-      return;
-    }
-    flushList();
-    if (!line.trim()) return;
-    if (line.startsWith("### ")) blocks.push(<h4 key={idx}>{inline(line.slice(4), idx)}</h4>);
-    else if (line.startsWith("## ")) blocks.push(<h3 key={idx}>{inline(line.slice(3), idx)}</h3>);
-    else if (line.startsWith("# ")) blocks.push(<h2 key={idx}>{inline(line.slice(2), idx)}</h2>);
-    else blocks.push(<p key={idx}>{inline(line, idx)}</p>);
-  });
-  flushList();
-
-  return <div className="markdown">{blocks}</div>;
+export default function Markdown({ text }) {
+  return (
+    <div className="prose">
+      {parse(text).map(({ Tag, items, text: body }, i) => (
+        <Tag key={i}>{items ? items.map((item, j) => <li key={j}>{inline(item)}</li>) : inline(body)}</Tag>
+      ))}
+    </div>
+  );
 }
