@@ -82,9 +82,9 @@ button, input, select { font: inherit; color: inherit; }
 
 /* Windows high contrast drops our colors, so show the selected state with its own */
 @media (forced-colors: active) {
-  .tabs button { border-bottom-color: Canvas; }
-  .tabs button[aria-selected="true"] { border-bottom-color: Highlight; }
+  .tabs button, .view-switch a { border-bottom-color: Canvas; }
+  .tabs button[aria-selected="true"], .view-switch a[aria-current] { border-bottom-color: Highlight; }
   .metric-picker label { border-color: Canvas; }
   .metric-picker label:has(:checked) { border-color: Highlight; }
-  .live-card, .band, .next, .command { border: 1px solid CanvasText; }
+  .live-card, .band, .severity-title-critical, .next, .command { border: 1px solid CanvasText; }
 }

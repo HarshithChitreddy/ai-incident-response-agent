@@ -12,6 +12,7 @@ from app.schemas.agent import AgentRunOut, AnalysisOut, PostmortemOut, TraceStep
 from app.schemas.incident import IncidentDetailOut, IncidentOut, IncidentSummaryOut
 from app.schemas.slack import SlackMessageOut
 
+from app.services.incident_service import OPEN_STATUSES
 router = APIRouter(prefix="/incidents", tags=["incidents"])
 
 
@@ -22,7 +23,9 @@ async def list_incidents(
     db: AsyncSession = Depends(get_db),
 ) -> list[IncidentSummaryOut]:
     stmt = select(Incident).order_by(Incident.created_at.desc()).limit(limit)
-    if status is not None:
+    if status == "open":  # everything still live, acknowledged or not
+        stmt = stmt.where(Incident.status.in_(OPEN_STATUSES))
+    elif status is not None:
         stmt = stmt.where(Incident.status == status)
     rows = [IncidentSummaryOut.model_validate(i) for i in (await db.scalars(stmt)).all()]
 

@@ -7,7 +7,7 @@ export const NOW = new Date().toISOString();
 
 export function incident(overrides = {}) {
   return {
-    id: "aaaaaaaa-0000-4000-8000-000000000001",
+    id: "aaaaaaaa-0000-4000-8000-000000000001", fingerprint: "fp-1",
     title: "checkout-service error rate at 12.4% (threshold 2%)",
     description: "", alertname: "HighErrorRate", service: "checkout-service",
     severity: "critical", status: "open", labels: {}, annotations: {}, events: [],
@@ -33,10 +33,12 @@ export function toolStep(name, value) {
 // It's read on every request, so a test can change it as it goes.
 export function openApp(path, routes) {
   vi.spyOn(globalThis, "fetch").mockImplementation(async (url) => {
-    const pathname = String(url).split("?")[0];
+    const [pathname, query] = String(url).split("?");
+    const status = new URLSearchParams(query).get("status");
     const key = Object.keys(routes).find((end) => pathname.endsWith(end));
     if (!key && pathname.endsWith("/auth/session")) return Response.json({ authenticated: true });
     const body = key ? routes[key] : 404;
+    if (status && Array.isArray(body)) return Response.json(body.filter((i) => i.status === status));
     return typeof body === "number" ? new Response("{}", { status: body }) : Response.json(body);
   });
   return render(<MemoryRouter initialEntries={[path]}><App /></MemoryRouter>);

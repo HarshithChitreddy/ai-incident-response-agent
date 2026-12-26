@@ -1,33 +1,41 @@
-import { useEffect, useRef } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import Offline from "../components/Offline";
 import PageTitle from "../components/PageTitle";
 import { announce } from "../services/announce";
-import { api } from "../services/api";
+import { api, LIST_LIMIT } from "../services/api";
 import { bandClass, capitalize, dateTime, minutesBetween, shortId, span } from "../services/format";
 import usePolling from "../services/usePolling";
 import useTitle from "../services/useTitle";
 import useUrlParam from "../services/useUrlParam";
 
 const MAX_CARDS = 3;
+const GROUP_PREVIEW = 10;
+const RECENT = 5;
 const SEVERITY_ORDER = ["critical", "high", "warning", "medium", "low"];
 
-const rank = (incident) => {
-  const index = SEVERITY_ORDER.indexOf(incident.severity);
+const rank = (severity) => {
+  const index = SEVERITY_ORDER.indexOf(severity);
   return index === -1 ? SEVERITY_ORDER.length : index;
 };
-const byUrgency = (a, b) => rank(a) - rank(b) || new Date(b.started_at) - new Date(a.started_at);
+const byUrgency = (a, b) =>
+  rank(a.severity) - rank(b.severity) || new Date(b.started_at) - new Date(a.started_at);
 
-function causeOf(incident) {
-  if (incident.root_cause) return incident.root_cause;
-  if (incident.triage_status === "failed") return "The agent couldn't analyze this one. Investigate it by hand.";
-  if (incident.status === "resolved") return "Resolved without an analysis.";
-  return "The agent is investigating. No likely cause yet.";
+const count = (list) => (list.length >= LIST_LIMIT ? `${LIST_LIMIT}+` : `${list.length}`);
+
+function groupBy(list, keyOf) {
+  const groups = new Map();
+  for (const item of list) {
+    const key = keyOf(item);
+    groups.set(key, [...(groups.get(key) ?? []), item]);
+  }
+  return [...groups];
 }
 
 function matches(incident, query) {
   const text = [
-    incident.id, incident.title, incident.service, incident.alertname, incident.severity, incident.root_cause,
+    incident.id, incident.title, incident.service, incident.labels?.team, incident.alertname,
+    incident.severity, incident.root_cause,
   ].join(" ").toLowerCase();
   return query.toLowerCase().split(/\s+/).every((word) => text.includes(word));
 }
@@ -37,45 +45,146 @@ function IncidentLink({ incident, ...props }) {
   return <Link to={`/incidents/${incident.id}`} state={{ listSearch: search }} {...props} />;
 }
 
+function Cause({ incident }) {
+  if (incident.root_cause) return incident.root_cause;
+  if (incident.triage_status === "failed") {
+    return <><strong className="cause-failed">Analysis failed.</strong> Investigate this one by hand.</>;
+  }
+  if (incident.status === "resolved") return "Resolved without an analysis.";
+  return <><strong>Investigating.</strong> No likely cause yet.</>;
+}
+
 function LiveCard({ incident }) {
   return (
     <IncidentLink incident={incident} className={`live-card ${bandClass(incident.severity)}`}>
       <span>{capitalize(incident.severity)}, since {dateTime(incident.started_at)}</span>
       <h2>{incident.title}</h2>
-      <p className="live-cause">{causeOf(incident)}</p>
+      <p className="live-cause"><Cause incident={incident} /></p>
     </IncidentLink>
   );
 }
 
-function IncidentTable({ incidents, resolved = false, labelledBy }) {
+function SeverityGroup({ severity, incidents, searching }) {
+  const [expanded, setExpanded] = useState(false);
+  // critical ones are never hidden behind a button
+  const short = !expanded && !searching && severity !== "critical" && incidents.length > GROUP_PREVIEW;
+  const shown = short ? incidents.slice(0, GROUP_PREVIEW) : incidents;
+  const titleId = `severity-${severity}`;
   return (
-    <table className="incident-table" aria-labelledby={labelledBy}>
+    <section className="severity-group" aria-labelledby={titleId}>
+      <h2 id={titleId} className={`severity-title severity-title-${severity}`}>
+        {capitalize(severity)} <span className="count">{incidents.length}</span>
+      </h2>
+      <ul className="open-rows">
+        {shown.map((i) => (
+          <li key={i.id}>
+            <div>
+              <IncidentLink incident={i}>{i.title}</IncidentLink>
+              <p className="row-cause"><Cause incident={i} /></p>
+            </div>
+            <span className="muted">{i.labels?.team ?? i.service}</span>
+            <span className="muted since">since {dateTime(i.started_at)}</span>
+          </li>
+        ))}
+      </ul>
+      {short && (
+        <button type="button" className="button show-all" onClick={() => setExpanded(true)}>
+          Show all {incidents.length} {severity}
+        </button>
+      )}
+    </section>
+  );
+}
+
+const timeToResolve = (i) => (i.resolved_at ? minutesBetween(i.started_at, i.resolved_at) : null);
+
+function resolveTimes(incidents) {
+  const minutes = incidents.map(timeToResolve).filter((m) => m !== null);
+  if (!minutes.length) return "–";
+  const [fastest, slowest] = [span(Math.min(...minutes)), span(Math.max(...minutes))];
+  return fastest === slowest ? fastest : `${fastest} to ${slowest}`;
+}
+
+function ResolvedRow({ incident: i, nested = false }) {
+  return (
+    <tr className={nested ? "nested" : undefined}>
+      <td>
+        <IncidentLink incident={i}>{i.title}</IncidentLink>
+        <p className="row-cause"><Cause incident={i} /></p>
+      </td>
+      <td className="muted nowrap">{i.service}<code className="row-id">{shortId(i.id)}</code></td>
+      <td className={`sev-${i.severity}`}>{capitalize(i.severity)}</td>
+      <td className="muted nowrap">{dateTime(i.started_at)}</td>
+      <td className="num">{resolveTimes([i])}</td>
+    </tr>
+  );
+}
+
+// The same alert firing again gets the same fingerprint, so repeats fold into one row
+function ResolvedTable({ groups, label }) {
+  const [openRepeat, setOpenRepeat] = useUrlParam("repeat");
+  return (
+    <table className="incident-table" aria-label={label}>
       <thead>
         <tr>
           <th scope="col">Incident and likely cause</th>
           <th scope="col">Service</th>
           <th scope="col">Severity</th>
           <th scope="col">Started</th>
-          {resolved && <th scope="col" className="num">Resolved in</th>}
+          <th scope="col" className="num">Resolved in</th>
         </tr>
       </thead>
       <tbody>
-        {incidents.map((i) => (
-          <tr key={i.id}>
-            <td>
-              <IncidentLink incident={i}>{i.title}</IncidentLink>
-              <p className="row-cause">{causeOf(i)}</p>
-            </td>
-            <td className="muted nowrap">{i.service}<code className="row-id">{shortId(i.id)}</code></td>
-            <td className={`sev-${i.severity}`}>{capitalize(i.severity)}</td>
-            <td className="muted nowrap">{dateTime(i.started_at)}</td>
-            {resolved && (
-              <td className="num">{i.resolved_at ? span(minutesBetween(i.started_at, i.resolved_at)) : "–"}</td>
-            )}
-          </tr>
-        ))}
+        {groups.map(([fingerprint, repeats]) => {
+          if (repeats.length === 1) return <ResolvedRow key={fingerprint} incident={repeats[0]} />;
+          const [last] = repeats;
+          const expanded = openRepeat === fingerprint;
+          return (
+            <Fragment key={fingerprint}>
+              <tr>
+                <td>
+                  <button
+                    type="button"
+                    className="repeat"
+                    aria-expanded={expanded}
+                    onClick={() => setOpenRepeat(expanded ? "" : fingerprint)}
+                  >
+                    {last.title}
+                  </button>
+                  <p className="row-cause"><strong>{repeats.length} times.</strong> Latest: <Cause incident={last} /></p>
+                </td>
+                <td className="muted nowrap">{last.service}</td>
+                <td className={`sev-${last.severity}`}>{capitalize(last.severity)}</td>
+                <td className="muted nowrap">{dateTime(last.started_at)}</td>
+                <td className="num">{resolveTimes(repeats)}</td>
+              </tr>
+              {expanded && repeats.map((i) => <ResolvedRow key={i.id} incident={i} nested />)}
+            </Fragment>
+          );
+        })}
       </tbody>
     </table>
+  );
+}
+
+function ViewSwitch({ view, open, resolved }) {
+  const { search } = useLocation();
+  const to = (target) => {
+    const params = new URLSearchParams(search);
+    params.delete("repeat");
+    if (target) params.set("view", target);
+    else params.delete("view");
+    return `/?${params}`.replace(/\?$/, "");
+  };
+  return (
+    <nav className="view-switch" aria-label="Incidents to show">
+      <Link to={to("")} aria-current={view === "open" ? "page" : undefined}>
+        Open <span className="count">{count(open)}</span>
+      </Link>
+      <Link to={to("resolved")} aria-current={view === "resolved" ? "page" : undefined}>
+        Resolved <span className="count">{count(resolved)}</span>
+      </Link>
+    </nav>
   );
 }
 
@@ -91,13 +200,14 @@ function useAnnounceNew(open) {
 }
 
 export default function IncidentList() {
-  const { data: incidents, error } = usePolling(() => api.incidents(), []);
+  const { data, error } = usePolling(() => api.incidents(), []);
   const [query, setQuery] = useUrlParam("q");
-  const allOpen = incidents?.filter((i) => i.status !== "resolved").sort(byUrgency);
-  useAnnounceNew(allOpen);
-  useTitle(allOpen?.length ? `${allOpen.length} open` : "Incidents");
+  const [viewParam] = useUrlParam("view");
+  const view = viewParam === "resolved" ? "resolved" : "open";
+  useAnnounceNew(data?.open);
+  useTitle(data?.open.length ? `${count(data.open)} open` : "Incidents");
 
-  if (!incidents) {
+  if (!data) {
     return (
       <>
         <Offline error={error} />
@@ -108,29 +218,29 @@ export default function IncidentList() {
 
   const search = query.trim();
   const found = (list) => (search ? list.filter((i) => matches(i, search)) : list);
-  const open = found(allOpen);
-  const resolved = found(incidents.filter((i) => i.status === "resolved"));
-  const cards = open.slice(0, MAX_CARDS);
-  const rest = open.slice(MAX_CARDS);
+  const open = [...found(data.open)].sort(byUrgency);
+  const resolved = found(data.resolved);
+  const repeats = groupBy(resolved, (i) => i.fingerprint);
+  const isEmpty = !data.open.length && !data.resolved.length;
+  // decided before searching, so the layout doesn't change shape while typing
+  const asCards = data.open.length <= MAX_CARDS;
 
   let heading = "No open incidents";
-  if (allOpen.length) heading = `${allOpen.length} open ${allOpen.length === 1 ? "incident" : "incidents"}`;
+  if (data.open.length) heading = `${count(data.open)} open ${data.open.length === 1 ? "incident" : "incidents"}`;
 
   return (
     <>
       <Offline error={error} />
-      <div className="wrap">
+      <div className="wrap list">
         <div className="list-head">
           <div>
             <PageTitle>{heading}</PageTitle>
-            {!allOpen.length && <p>New alerts show up here on their own.</p>}
-            {!incidents.length && (
-              <p>To try it, run <code>python scripts/send_alert.py high_error_rate</code></p>
-            )}
+            {!data.open.length && <p>New alerts show up here on their own.</p>}
+            {isEmpty && <p>To try it, run <code>python scripts/send_alert.py high_error_rate</code></p>}
           </div>
-          {incidents.length > 0 && (
+          {!isEmpty && (
             <div className="field">
-              <label htmlFor="search" className="small">Search incidents and causes</label>
+              <label htmlFor="search" className="small">Search open and resolved</label>
               <input
                 id="search"
                 type="search"
@@ -141,27 +251,37 @@ export default function IncidentList() {
             </div>
           )}
         </div>
-        <p className={search ? "found muted" : "sr-only"} role="status">
-          {search && (open.length + resolved.length
-            ? `Found ${open.length} open and ${resolved.length} resolved`
-            : `No incidents match “${search}”`)}
+        {!isEmpty && <ViewSwitch view={view} open={open} resolved={resolved} />}
+        <p className="sr-only" role="status">
+          {search && `Found ${open.length} open and ${resolved.length} resolved`}
         </p>
-        {cards.length > 0 && (
+
+        {search && (view === "open" ? open : resolved).length === 0 && (
+          <p className="muted">No {view} incidents match “{search}”.</p>
+        )}
+
+        {view === "open" && open.length > 0 && (asCards ? (
           <div className="live-grid">
-            {cards.map((incident) => <LiveCard key={incident.id} incident={incident} />)}
+            {open.map((incident) => <LiveCard key={incident.id} incident={incident} />)}
           </div>
-        )}
-        {rest.length > 0 && (
-          <section className="more-open" aria-labelledby="more-title">
-            <h2 id="more-title">{rest.length} more open</h2>
-            <IncidentTable incidents={rest} labelledBy="more-title" />
+        ) : (
+          groupBy(open, (i) => i.severity).map(([severity, incidents]) => (
+            <SeverityGroup key={severity} severity={severity} incidents={incidents} searching={Boolean(search)} />
+          ))
+        ))}
+
+        {view === "open" && asCards && !search && repeats.length > 0 && (
+          <section className="recent" aria-labelledby="recent-title">
+            <h2 id="recent-title">Recently resolved</h2>
+            <ResolvedTable groups={repeats.slice(0, RECENT)} label="Recently resolved" />
           </section>
         )}
-        {resolved.length > 0 && (
-          <section className="history" aria-labelledby="history-title">
-            <h2 id="history-title">Resolved</h2>
-            <IncidentTable incidents={resolved} resolved labelledBy="history-title" />
-          </section>
+
+        {view === "resolved" && resolved.length > 0 && (
+          <ResolvedTable groups={repeats} label="Resolved incidents" />
+        )}
+        {view === "resolved" && !search && !resolved.length && (
+          <p className="muted">Nothing has been resolved yet.</p>
         )}
       </div>
     </>

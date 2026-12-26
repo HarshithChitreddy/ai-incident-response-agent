@@ -20,6 +20,7 @@ async function get(path) {
   return res.json();
 }
 
+export const LIST_LIMIT = 200; // the most the API returns at once
 export const GOOGLE_LOGIN_URL = `${BASE}/auth/google/login`;
 
 export const api = {
@@ -40,7 +41,14 @@ export const api = {
     throw new Error(typeof body?.detail === "string" ? body.detail : `${res.status} ${res.statusText}`);
   },
   logout: () => fetch(`${BASE}/auth/logout`, { method: "POST" }),
-  incidents: () => get("/incidents?limit=200"),
+  // fetched apart, so a long history can't push an old open incident past the limit
+  incidents: async () => {
+    const [open, resolved] = await Promise.all([
+      get(`/incidents?status=open&limit=${LIST_LIMIT}`),
+      get(`/incidents?status=resolved&limit=${LIST_LIMIT}`),
+    ]);
+    return { open, resolved };
+  },
   incident: (id) => get(`/incidents/${id}`),
   analysis: (id) => get(`/incidents/${id}/analysis`),
   trace: (id) => get(`/incidents/${id}/trace`),

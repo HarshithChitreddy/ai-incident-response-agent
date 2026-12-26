@@ -1,7 +1,7 @@
 import uuid
 
 from app.agents.runner import fail_interrupted_runs
-from app.models import AgentRun
+from app.models import AgentRun, Incident
 from tests.factories import make_alert, make_webhook
 
 WEBHOOK_URL = "/api/v1/alerts/webhook"
@@ -60,3 +60,13 @@ async def test_interrupted_runs_are_marked_failed(client, session_factory):
 
     runs = (await client.get(f"/api/v1/incidents/{created[0]}/runs")).json()
     assert {r["kind"]: r["status"] for r in runs} == {"triage": "completed", "postmortem": "failed"}
+
+
+async def test_open_filter_includes_acknowledged_incidents(client, session_factory):
+    created = (await client.post(WEBHOOK_URL, json=make_webhook())).json()["created"]
+    async with session_factory() as db:
+        (await db.get(Incident, uuid.UUID(created[0]))).status = "acknowledged"
+        await db.commit()
+
+    rows = (await client.get("/api/v1/incidents", params={"status": "open"})).json()
+    assert [row["id"] for row in rows] == created
