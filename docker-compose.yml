@@ -6,7 +6,7 @@ services:
       POSTGRES_PASSWORD: incident
       POSTGRES_DB: incident_response
     ports:
-      - "5433:5432" # host 5433 to avoid clashing with a local Postgres
+      - "127.0.0.1:5433:5432" # host 5433 to avoid clashing with a local Postgres
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
@@ -24,6 +24,9 @@ services:
       MODEL_DIR: /app/app/ml/artifacts
       MOCK_LLM: ${MOCK_LLM:-true}
       SLACK_WEBHOOK_URL: ${SLACK_WEBHOOK_URL:-}
+      DASHBOARD_PASSWORD: ${DASHBOARD_PASSWORD:-}
+      WEBHOOK_SECRET: ${WEBHOOK_SECRET:-}
+      SESSION_COOKIE_SECURE: ${SESSION_COOKIE_SECURE:-false}
       ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
       ANTHROPIC_MODEL: ${ANTHROPIC_MODEL:-claude-opus-4-8}
       LLM_PROVIDER: ${LLM_PROVIDER:-anthropic}
@@ -38,7 +41,7 @@ services:
       - onnx_cache:/root/.cache/chroma # embedding model survives container rebuilds
     command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
     ports:
-      - "8000:8000"
+      - "${BIND_ADDRESS:-127.0.0.1}:8000:8000"
     depends_on:
       db:
         condition: service_healthy
@@ -46,7 +49,7 @@ services:
   frontend:
     build: ./frontend
     ports:
-      - "3000:80"
+      - "${BIND_ADDRESS:-127.0.0.1}:3000:80"
     depends_on:
       - backend
 

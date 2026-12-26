@@ -11,6 +11,10 @@ jobs:
   test-and-smoke:
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    env:
+      # throwaway values: the smoke test runs with the login turned on
+      DASHBOARD_PASSWORD: ci-dashboard-password
+      WEBHOOK_SECRET: ci-webhook-secret
     steps:
       - uses: actions/checkout@v4
 

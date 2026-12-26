@@ -16,6 +16,8 @@ from pathlib import Path
 
 import httpx
 
+from local_env import setting
+
 SCENARIOS_FILE = Path(__file__).resolve().parents[1] / "data" / "sample_alerts.json"
 DEFAULT_URL = "http://localhost:8000/api/v1/alerts/webhook"
 
@@ -53,10 +55,17 @@ def main() -> int:
     if args.resolve:
         payload = as_resolved(payload, args.duration)
 
+    secret = setting("WEBHOOK_SECRET")
+    headers = {"Authorization": f"Bearer {secret}"} if secret else {}
+
     try:
-        resp = httpx.post(args.url, json=payload, timeout=10)
+        resp = httpx.post(args.url, json=payload, headers=headers, timeout=10)
     except httpx.ConnectError:
         print(f"Could not reach {args.url} — is the backend running? (docker compose up)", file=sys.stderr)
+        return 1
+
+    if resp.status_code == 401:
+        print("The backend rejected the alert: WEBHOOK_SECRET in .env doesn't match its own.", file=sys.stderr)
         return 1
 
     print(f"{resp.status_code} {args.scenario}{' (resolved)' if args.resolve else ''}")

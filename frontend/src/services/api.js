@@ -1,13 +1,38 @@
 const BASE = "/api/v1";
 
+const unauthorizedListeners = new Set();
+
+export function onUnauthorized(listener) {
+  unauthorizedListeners.add(listener);
+  return () => unauthorizedListeners.delete(listener);
+}
+
+async function request(path, options) {
+  const res = await fetch(`${BASE}${path}`, options);
+  if (res.status === 401) unauthorizedListeners.forEach((listener) => listener());
+  return res;
+}
+
 async function get(path) {
-  const res = await fetch(`${BASE}${path}`);
+  const res = await request(path);
   if (res.status === 404) return null; // not-yet-available resources (analysis, postmortem)
   if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);
   return res.json();
 }
 
 export const api = {
+  session: () => get("/auth/session"),
+  login: async (password) => {
+    const res = await fetch(`${BASE}/auth/login`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ password }),
+    });
+    if (res.ok) return;
+    const body = await res.json().catch(() => null);
+    throw new Error(typeof body?.detail === "string" ? body.detail : `${res.status} ${res.statusText}`);
+  },
+  logout: () => fetch(`${BASE}/auth/logout`, { method: "POST" }),
   incidents: (status) => get(`/incidents${status ? `?status=${status}` : ""}`),
   incident: (id) => get(`/incidents/${id}`),
   analysis: (id) => get(`/incidents/${id}/analysis`),
@@ -16,7 +41,7 @@ export const api = {
   postmortem: (id) => get(`/incidents/${id}/postmortem`),
   runs: (id) => get(`/incidents/${id}/runs`),
   resolve: async (id) => {
-    const res = await fetch(`${BASE}/incidents/${id}/resolve`, { method: "POST" });
+    const res = await request(`/incidents/${id}/resolve`, { method: "POST" });
     if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);
     return res.json();
   },

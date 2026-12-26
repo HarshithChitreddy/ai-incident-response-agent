@@ -122,7 +122,29 @@ docker compose -f docker-compose.yml -f docker-compose.gcloud.yml up --build
 Runbook retrieval is real RAG even in mock mode: ChromaDB persisted locally with ONNX
 MiniLM embeddings (no API key), markdown-section chunking, keyword fallback.
 
+### Login and alert secret
+
+The demo starts open, but Docker only listens on your own computer. To require a dashboard
+login and a secret on incoming alerts, set both of these in `.env` and restart:
+
+```bash
+DASHBOARD_PASSWORD=choose-a-long-password
+WEBHOOK_SECRET=paste-the-output-of-openssl-rand-hex-32
+```
+
+- The dashboard asks for the password and keeps you signed in for 12 hours.
+- Alerts need an `Authorization: Bearer <WEBHOOK_SECRET>` header. `send_alert.py` reads it
+  from `.env`; in Alertmanager, set it under `http_config.authorization.credentials`.
+- Setting only one of the two stops the backend from starting.
+
+Before putting it online, serve it over HTTPS and set `SESSION_COOKIE_SECURE=true`. There is one
+shared password, not separate user accounts.
+
 ## Example API requests
+
+With the login on, add `-H "Authorization: Bearer $WEBHOOK_SECRET"` to the alert request. For
+the others, sign in once with `curl -c cookies.txt localhost:8000/api/v1/auth/login -H
+'content-type: application/json' -d '{"password": "..."}'`, then add `-b cookies.txt`.
 
 ```bash
 # ingest an Alertmanager webhook (multiple alerts per delivery supported)
@@ -191,14 +213,14 @@ smoke test after the backend tests and frontend build.
 
 ```
 backend/app/
-  api/        alerts webhook + incident/analysis/trace/slack/postmortem endpoints
+  api/        login, alerts webhook + incident/analysis/trace/slack/postmortem endpoints
   agents/     LangGraph triage graph, runner, per-step tracer
   tools/      7 agent tools + registry + Slack/postmortem generation
   rag/        ChromaDB runbook index (persisted, fingerprint-guarded)
   ml/         severity model training/inference + 12-case agent eval harness
   services/   LLM seam (mock/real), Slack service, incident ingestion
   models/     SQLAlchemy: incidents, events, runs, trace steps, slack messages
-backend/tests/  72 pytest tests
+backend/tests/  88 pytest tests
 frontend/       React dashboard (Vite, nginx + /api proxy in docker)
 data/           synthetic alerts/logs/metrics/commits, runbooks, eval set
 scripts/        send_alert.py — webhook simulator; smoke_test.py — live stack smoke test
@@ -214,5 +236,5 @@ scripts/        send_alert.py — webhook simulator; smoke_test.py — live stac
 >   with per-section markdown chunking, plus a trained scikit-learn severity classifier
 >   (**86.9% accuracy / 0.85 macro-F1**) served behind a heuristic-fallback interface.
 > - Designed a mock-LLM seam replicating Claude's wire format, enabling token-free
->   end-to-end testing of the full agent loop (72 pytest tests), with per-step agent
+>   end-to-end testing of the full agent loop (88 pytest tests), with per-step agent
 >   traces persisted to PostgreSQL and rendered in a React ops dashboard.

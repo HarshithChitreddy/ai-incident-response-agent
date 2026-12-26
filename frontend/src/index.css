@@ -115,6 +115,16 @@ p { margin: 3px 0 8px; }
 .likelihood-medium { color: var(--medium); }
 .likelihood-low { color: var(--faint); }
 
+/* login ------------------------------------------------------------------------ */
+.login { display: flex; flex-direction: column; gap: 8px; width: 300px; max-width: calc(100% - 36px); margin: 15vh auto 0; padding: 18px; }
+.login label { color: var(--muted); font-size: 12px; }
+.login input {
+  background: var(--bg); color: var(--text-strong); border: 1px solid var(--border);
+  border-radius: 4px; padding: 7px 9px; font: 13px var(--sans);
+}
+.login input:focus { outline: 1px solid var(--link); border-color: var(--link); }
+.login-error { color: var(--critical); margin: 0; font-size: 12px; }
+
 /* detail page ------------------------------------------------------------------ */
 .detail-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; margin-bottom: 12px; }
 .detail-meta { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; color: var(--muted); font-size: 11.5px; margin-top: 4px; }
