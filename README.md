@@ -1,5 +1,9 @@
 # AI Incident Response Agent
 
+**[Try the live demo](https://ai-incident-response-agent-la4qvognba-uc.a.run.app)**: no sign-in needed. Fire a sample alert
+and watch the AI find the cause. It's online until February 7, 2027, and the first visit can take
+a little while to load.
+
 An autonomous incident-response platform. When a production alert fires, a LangGraph
 agent investigates like an on-call SRE — pulling recent commits, logs, and metrics,
 retrieving the matching runbook via RAG, checking similar past incidents, and running
