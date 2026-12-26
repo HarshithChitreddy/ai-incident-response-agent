@@ -1,10 +1,11 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { clock, minutesBetween, span } from "../services/format";
-import { metricsIn } from "./evidence";
+import useUrlParam from "../services/useUrlParam";
+import { alertLimit, metricsIn } from "./evidence";
 
 const MARGIN = { top: 60, right: 20, bottom: 32, left: 60 };
 
-function niceTicks(max) {
+export function niceTicks(max) {
   const rough = (max || 1) / 4;
   const power = 10 ** Math.floor(Math.log10(rough));
   const step = [1, 2, 2.5, 5, 10].find((n) => n * power >= rough) * power;
@@ -30,7 +31,7 @@ function useWidth() {
   return [ref, width];
 }
 
-function Plot({ metric, rows, deployAt, alertAt }) {
+function Plot({ metric, rows, deployAt, alertAt, limit }) {
   const [ref, width] = useWidth();
   const [active, setActive] = useState(null);
   const height = width < 560 ? 280 : 340;
@@ -44,7 +45,7 @@ function Plot({ metric, rows, deployAt, alertAt }) {
   const from = deployInView ? Math.min(first, deploy) - 3 * 60000 : first;
   const to = Math.max(times.at(-1), alert);
 
-  const ticks = niceTicks(Math.max(...rows.map((row) => row[metric.key])));
+  const ticks = niceTicks(Math.max(limit ?? 0, ...rows.map((row) => row[metric.key])));
   const innerWidth = width - MARGIN.left - MARGIN.right;
   const bottom = height - MARGIN.bottom;
   const x = (t) => MARGIN.left + ((t - from) / (to - from)) * innerWidth;
@@ -76,7 +77,7 @@ function Plot({ metric, rows, deployAt, alertAt }) {
           height={height}
           tabIndex={0}
           role="group"
-          aria-label={`${metric.name} chart. Use the left and right arrow keys to read each value.`}
+          aria-label={`${metric.name} chart${limit === null ? "" : `, alert limit ${metric.format(limit)}`}. Use the left and right arrow keys to read each value.`}
           onPointerMove={pick}
           onPointerDown={pick}
           onPointerLeave={() => setActive(null)}
@@ -93,6 +94,12 @@ function Plot({ metric, rows, deployAt, alertAt }) {
             <text key={t} className="tick" x={x(t)} y={height - 8} textAnchor="middle">{clock(t)}</text>
           ))}
 
+          {limit !== null && (
+            <g className="mark-limit">
+              <line x1={MARGIN.left} x2={width - MARGIN.right} y1={y(limit)} y2={y(limit)} />
+              <text x={MARGIN.left + 6} y={y(limit) - 7}>Alert limit {metric.format(limit)}</text>
+            </g>
+          )}
           {deployInView && (
             <g className="mark-change">
               <line x1={x(deploy)} x2={x(deploy)} y1={MARGIN.top - 44} y2={bottom} />
@@ -101,7 +108,9 @@ function Plot({ metric, rows, deployAt, alertAt }) {
           )}
           {deploy !== null && !deployInView && (
             <g className="mark-change">
-              <text x={MARGIN.left} y={MARGIN.top - 34}>← Change shipped {clock(deploy)}, {span(minutesBetween(deploy, first))} earlier</text>
+              <text x={MARGIN.left} y={MARGIN.top - 34}>
+                ← {width < 560 ? "Shipped" : `Change shipped ${clock(deploy)},`} {span(minutesBetween(deploy, alert))} before the alert
+              </text>
             </g>
           )}
           <g className="mark-alert">
@@ -132,7 +141,7 @@ function Plot({ metric, rows, deployAt, alertAt }) {
 export default function MetricsChart({ incident, series, deployAt }) {
   const metrics = metricsIn(series);
   const suggested = metrics.find((m) => m.alert.test(incident.alertname)) ?? metrics[0];
-  const [chosen, setChosen] = useState(null);
+  const [chosen, setChosen] = useUrlParam("metric");
   const groupName = useId();
   const metric = metrics.find((m) => m.key === chosen) ?? suggested;
   if (!metric) return null;
@@ -157,7 +166,7 @@ export default function MetricsChart({ incident, series, deployAt }) {
           ))}
         </fieldset>
         <figure>
-          <Plot key={metric.key} metric={metric} rows={series} deployAt={deployAt} alertAt={incident.started_at} />
+          <Plot key={metric.key} metric={metric} rows={series} deployAt={deployAt} alertAt={incident.started_at} limit={alertLimit(incident, metric)} />
           <details className="chart-table">
             <summary>Show as a table</summary>
             <div className="scroll">

@@ -1,5 +1,7 @@
 import uuid
 
+from app.agents.runner import fail_interrupted_runs
+from app.models import AgentRun
 from tests.factories import make_alert, make_webhook
 
 WEBHOOK_URL = "/api/v1/alerts/webhook"
@@ -33,3 +35,28 @@ async def test_manual_resolve_is_idempotent(client):
 
     assert first["status"] == "resolved"
     assert second["resolved_at"] == first["resolved_at"]
+
+
+async def test_list_includes_the_latest_triage_outcome(client, session_factory):
+    created = (await client.post(WEBHOOK_URL, json=make_webhook())).json()["created"]
+    row = (await client.get("/api/v1/incidents")).json()[0]
+    assert row["triage_status"] == "completed"
+    assert row["root_cause"]
+
+    async with session_factory() as db:
+        db.add(AgentRun(incident_id=uuid.UUID(created[0]), kind="triage", status="failed"))
+        await db.commit()
+    row = (await client.get("/api/v1/incidents")).json()[0]
+    assert row["triage_status"] == "failed"
+
+
+async def test_interrupted_runs_are_marked_failed(client, session_factory):
+    created = (await client.post(WEBHOOK_URL, json=make_webhook())).json()["created"]
+    async with session_factory() as db:
+        db.add(AgentRun(incident_id=uuid.UUID(created[0]), kind="postmortem", status="running"))
+        await db.commit()
+
+    await fail_interrupted_runs(session_factory)
+
+    runs = (await client.get(f"/api/v1/incidents/{created[0]}/runs")).json()
+    assert {r["kind"]: r["status"] for r in runs} == {"triage": "completed", "postmortem": "failed"}

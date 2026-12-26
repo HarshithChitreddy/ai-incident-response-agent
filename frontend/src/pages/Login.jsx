@@ -12,16 +12,18 @@ const GOOGLE_ERRORS = {
 // What the product does, in one line: a deploy goes out, the errors climb, an alert fires
 function DeployStory() {
   return (
-    <svg viewBox="0 0 600 400" preserveAspectRatio="xMidYMid slice">
-      <path d="M0 318 L60 314 L110 320 L170 315 L230 318" fill="none" stroke="#a6aab1" strokeWidth="5" strokeLinejoin="round" />
-      <path d="M230 318 L275 296 L320 236 L365 176 L410 128 L460 108 L520 98 L600 94 L600 400 L230 400 Z" fill="#a9161c" />
-      <path d="M230 318 L275 296 L320 236 L365 176 L410 128 L460 108 L520 98 L600 94" fill="none" stroke="#fff" strokeWidth="5" strokeLinejoin="round" />
-      <path d="M230 70 V400" stroke="#8db1ff" strokeWidth="3" />
-      <circle cx="230" cy="318" r="9" fill="#8db1ff" />
-      <circle cx="410" cy="128" r="9" fill="#fff" />
-      <text x="218" y="84" textAnchor="end">A change ships</text>
-      <text x="398" y="116" textAnchor="end">An alert fires</text>
-    </svg>
+    <>
+      <svg viewBox="0 0 600 400" preserveAspectRatio="none">
+        <path d="M230 318 L275 296 L320 236 L365 176 L410 128 L460 108 L520 98 L600 94 L600 400 L230 400 Z" fill="#a9161c" />
+        <g fill="none" strokeLinejoin="round">
+          <path className="art-line" d="M0 318 L60 314 L110 320 L170 315 L230 318" stroke="#a6aab1" />
+          <path className="art-line" d="M230 318 L275 296 L320 236 L365 176 L410 128 L460 108 L520 98 L600 94" stroke="#fff" />
+          <path className="art-line" d="M230 70 V400" stroke="#8db1ff" />
+        </g>
+      </svg>
+      <span className="art-label art-change">A change ships</span>
+      <span className="art-label art-alert">An alert fires</span>
+    </>
   );
 }
 

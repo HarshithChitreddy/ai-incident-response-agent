@@ -22,6 +22,8 @@ export function span(minutes) {
   return `${Math.round(minutes / 1440)} days`;
 }
 
+export const shortId = (id) => id.slice(0, 8);
+
 export function capitalize(text) {
   return text ? text[0].toUpperCase() + text.slice(1).replaceAll("_", " ") : "";
 }

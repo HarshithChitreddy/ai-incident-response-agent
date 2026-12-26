@@ -1,6 +1,6 @@
 import { useId, useRef } from "react";
 
-export default function Tabs({ label, tabs, selected, onSelect }) {
+export default function Tabs({ label, tabs, selected, onSelect, panelRef }) {
   const base = useId();
   const refs = useRef({});
   const current = tabs.find((tab) => tab.id === selected) ?? tabs[0];
@@ -38,7 +38,7 @@ export default function Tabs({ label, tabs, selected, onSelect }) {
           </button>
         ))}
       </div>
-      <div className="tab-panel" id={`${base}-panel`} role="tabpanel" tabIndex={0} aria-labelledby={`${base}-${current.id}`}>
+      <div ref={panelRef} className="tab-panel" id={`${base}-panel`} role="tabpanel" tabIndex={0} aria-labelledby={`${base}-${current.id}`}>
         {current.content}
       </div>
     </>

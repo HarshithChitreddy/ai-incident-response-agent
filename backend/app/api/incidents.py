@@ -9,22 +9,34 @@ from app.agents.runner import run_postmortem_for_incident
 from app.db.session import get_db, get_session_factory
 from app.models import AgentRun, Incident, SlackMessage, utcnow
 from app.schemas.agent import AgentRunOut, AnalysisOut, PostmortemOut, TraceStepOut
-from app.schemas.incident import IncidentDetailOut, IncidentOut
+from app.schemas.incident import IncidentDetailOut, IncidentOut, IncidentSummaryOut
 from app.schemas.slack import SlackMessageOut
 
 router = APIRouter(prefix="/incidents", tags=["incidents"])
 
 
-@router.get("", response_model=list[IncidentOut])
+@router.get("", response_model=list[IncidentSummaryOut])
 async def list_incidents(
     status: str | None = Query(default=None, description="Filter: open | acknowledged | resolved"),
     limit: int = Query(default=50, le=200),
     db: AsyncSession = Depends(get_db),
-) -> list[Incident]:
+) -> list[IncidentSummaryOut]:
     stmt = select(Incident).order_by(Incident.created_at.desc()).limit(limit)
     if status is not None:
         stmt = stmt.where(Incident.status == status)
-    return list((await db.scalars(stmt)).all())
+    rows = [IncidentSummaryOut.model_validate(i) for i in (await db.scalars(stmt)).all()]
+
+    runs = await db.scalars(
+        select(AgentRun)
+        .where(AgentRun.kind == "triage", AgentRun.incident_id.in_([row.id for row in rows]))
+        .order_by(AgentRun.started_at)
+    )
+    by_id = {row.id: row for row in rows}
+    for run in runs:  # oldest first, so the latest run wins
+        row = by_id[run.incident_id]
+        row.triage_status = run.status
+        row.root_cause = (run.result or {}).get("root_cause") or row.root_cause
+    return rows
 
 
 @router.get("/{incident_id}", response_model=IncidentDetailOut)

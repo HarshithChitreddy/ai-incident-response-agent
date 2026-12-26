@@ -7,7 +7,7 @@ which is what lets tests swap in SQLite).
 
 import logging
 
-from sqlalchemy import select
+from sqlalchemy import select, update
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 from sqlalchemy.orm import selectinload
 
@@ -191,6 +191,22 @@ async def run_postmortem_for_incident(
             run.error = f"{type(exc).__name__}: {exc}"
             run.finished_at = utcnow()
             await db.commit()
+
+
+async def fail_interrupted_runs(factory: async_sessionmaker[AsyncSession]) -> None:
+    """Runs live in this process, so any still "running" at startup died with the
+    last one. Assumes a single backend process."""
+    async with factory() as db:
+        await db.execute(
+            update(AgentRun)
+            .where(AgentRun.status == "running")
+            .values(
+                status="failed",
+                error="Interrupted: the server restarted before this finished.",
+                finished_at=utcnow(),
+            )
+        )
+        await db.commit()
 
 
 async def _latest_analysis(db: AsyncSession, incident: Incident) -> dict | None:

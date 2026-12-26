@@ -25,11 +25,16 @@ export const GOOGLE_LOGIN_URL = `${BASE}/auth/google/login`;
 export const api = {
   session: () => get("/auth/session"),
   login: async (username, password) => {
-    const res = await fetch(`${BASE}/auth/login`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ username, password }),
-    });
+    let res;
+    try {
+      res = await fetch(`${BASE}/auth/login`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ username, password }),
+      });
+    } catch {
+      throw new Error("Can't reach the server. Check your connection and try again.");
+    }
     if (res.ok) return;
     const body = await res.json().catch(() => null);
     throw new Error(typeof body?.detail === "string" ? body.detail : `${res.status} ${res.statusText}`);

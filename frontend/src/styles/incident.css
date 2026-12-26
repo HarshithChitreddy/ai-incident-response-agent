@@ -28,12 +28,15 @@
 .next ol { padding: 0; list-style: none; counter-reset: step; }
 .next li { counter-increment: step; display: grid; grid-template-columns: 1.5em minmax(0, 1fr); padding: 14px 0; border-top: 1px solid var(--line); overflow-wrap: anywhere; }
 .next li:last-child { padding-bottom: 0; }
+.next h3 { margin: 22px 0 8px; }
+.command { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; padding: 8px 8px 8px 14px; border-radius: 4px; background: var(--bg); }
+.command code { flex: 1 1 200px; user-select: all; }
 .next li::before { content: counter(step); font-weight: 600; }
 
 /* chart */
 .chart-layout { display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 16px 40px; align-items: start; }
 .metric-picker { margin: 0; padding: 0; border: 0; min-width: 0; }
-.metric-picker label { display: grid; padding: 10px 14px; border-left: 3px solid var(--line); cursor: pointer; line-height: 1.4; }
+.metric-picker label { position: relative; display: grid; padding: 10px 14px; border-left: 3px solid var(--line); cursor: pointer; line-height: 1.4; }
 .metric-picker input { position: absolute; opacity: 0; }
 .metric-picker span { color: var(--muted); font-size: 0.9375rem; }
 .metric-picker strong { font-weight: 500; font-variant-numeric: tabular-nums; }
@@ -49,6 +52,8 @@
 .plot .series { fill: none; stroke: var(--ink); stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
 .plot .mark-change line { stroke: var(--change); stroke-width: 2; }
 .plot .mark-change text { fill: var(--change); font-weight: 600; font-size: 14px; }
+.plot .mark-limit line { stroke: var(--live-text); stroke-width: 1.5; stroke-dasharray: 6 5; }
+.plot .mark-limit text { fill: var(--live-text); font-weight: 500; paint-order: stroke; stroke: var(--bg); stroke-width: 5px; }
 .plot .mark-alert line { stroke: var(--live-text); stroke-width: 2; }
 .plot .mark-alert text { fill: var(--live-text); font-weight: 600; font-size: 14px; }
 .plot .crosshair { stroke: var(--control); stroke-dasharray: 3 3; }
@@ -93,6 +98,8 @@ summary { cursor: pointer; }
 .rows li:first-child { padding-top: 0; }
 .is-cause { margin-left: 8px; color: var(--change); }
 
+.logs-summary { margin-bottom: 14px; }
+.load-error { margin-bottom: 16px; }
 .logs { padding: 0; list-style: none; font: 400 0.875rem/1.6 var(--mono); }
 .logs li { display: grid; grid-template-columns: 5.5em 5.5em minmax(0, 1fr); gap: 0 12px; padding: 8px 0; border-bottom: 1px solid var(--line); }
 .logs time { color: var(--muted); }

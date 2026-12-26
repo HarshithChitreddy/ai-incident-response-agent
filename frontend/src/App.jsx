@@ -1,15 +1,19 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, Route, Routes, useLocation } from "react-router-dom";
+import Offline from "./components/Offline";
 import IncidentDetail from "./pages/IncidentDetail";
 import IncidentList from "./pages/IncidentList";
 import Login from "./pages/Login";
 import NotFound from "./pages/NotFound";
+import { useAnnouncement } from "./services/announce";
 import { api, onUnauthorized } from "./services/api";
 
 export default function App() {
   const [session, setSession] = useState(undefined);
   const [error, setError] = useState(null);
   const { pathname } = useLocation();
+  const lastPath = useRef(pathname);
+  const announcement = useAnnouncement();
 
   const refresh = useCallback(async () => {
     try {
@@ -38,7 +42,11 @@ export default function App() {
   // braces matter: scrollTo returns a promise in newer browsers, and React would
   // treat a returned value as a cleanup function
   useEffect(() => {
+    if (lastPath.current === pathname) return;
+    lastPath.current = pathname;
     window.scrollTo(0, 0);
+    // start keyboard and screen reader users at the new page, not wherever the old link was
+    document.getElementById("main")?.focus({ preventScroll: true });
   }, [pathname]);
 
   if (session && !session.authenticated) {
@@ -46,7 +54,12 @@ export default function App() {
   }
 
   const signOut = async () => {
-    await api.logout();
+    try {
+      await api.logout();
+    } catch (err) {
+      setError(err);
+      return;
+    }
     refresh();
   };
 
@@ -62,6 +75,8 @@ export default function App() {
           </>
         )}
       </header>
+      <p className="sr-only" role="status">{announcement}</p>
+      {session && <Offline error={error} />}
       <main id="main" tabIndex={-1}>
         {session ? (
           <Routes>
@@ -70,15 +85,17 @@ export default function App() {
             <Route path="*" element={<NotFound />} />
           </Routes>
         ) : (
-          <div className="wrap notice" role="status">
-            {error ? (
-              <>
-                <h1>Can't reach the server</h1>
-                <p className="muted">Trying again every few seconds. Check that the backend is running.</p>
-              </>
-            ) : (
-              <p className="muted">Loading…</p>
-            )}
+          <div className="wrap">
+            <div className="notice" role="status">
+              {error ? (
+                <>
+                  <h1>Can't reach the server</h1>
+                  <p className="muted">Trying again every few seconds. Check that the backend is running.</p>
+                </>
+              ) : (
+                <p className="muted">Loading…</p>
+              )}
+            </div>
           </div>
         )}
       </main>

@@ -1,34 +1,42 @@
-import { useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { useEffect, useRef, useState } from "react";
+import { Link, useLocation, useParams } from "react-router-dom";
+import CopyCommand from "../components/CopyCommand";
 import Markdown from "../components/Markdown";
 import Offline from "../components/Offline";
+import PageTitle from "../components/PageTitle";
 import AgentSteps from "../incident/AgentSteps";
 import MetricsChart from "../incident/MetricsChart";
 import ResolveButton from "../incident/ResolveButton";
 import SlackMessage from "../incident/SlackMessage";
 import Tabs from "../incident/Tabs";
 import { readEvidence } from "../incident/evidence";
+import { announce } from "../services/announce";
 import { api } from "../services/api";
-import { bandClass, capitalize, clock, dateTime, minutesBetween, span } from "../services/format";
+import { bandClass, capitalize, clock, dateTime, minutesBetween, shortId, span } from "../services/format";
 import usePolling from "../services/usePolling";
 import useTitle from "../services/useTitle";
+import useUrlParam from "../services/useUrlParam";
 import NotFound from "./NotFound";
 
 const latest = (runs, kind) => runs?.find((run) => run.kind === kind);
 const finished = (run) => run && run.status !== "running";
+// Runs start within seconds, so after a minute without one, none is coming
+const overdue = (since) => Date.now() - new Date(since) > 60000;
 
-function Header({ incident, onResolved, onReadPostmortem }) {
+function Header({ incident, titleRef, onResolved, onReadPostmortem }) {
+  const { state } = useLocation();
   const isOpen = incident.status !== "resolved";
   return (
     <div className={`band ${isOpen ? bandClass(incident.severity) : "band-resolved"}`}>
       <div className="wrap band-inner">
         <div>
-          <Link to="/" className="band-back">All incidents</Link>
-          <h1>{incident.title}</h1>
+          <Link to={`/${state?.listSearch ?? ""}`} className="band-back">All incidents</Link>
+          <PageTitle ref={titleRef}>{incident.title}</PageTitle>
           <p>
             {isOpen
               ? `${capitalize(incident.severity)}, open since ${dateTime(incident.started_at)}`
               : `Resolved in ${span(minutesBetween(incident.started_at, incident.resolved_at))}. Started ${dateTime(incident.started_at)}.`}
+            {" "}<code>{shortId(incident.id)}</code>
           </p>
         </div>
         {isOpen ? (
@@ -56,13 +64,22 @@ function CommitCard({ commit, alertAt }) {
   );
 }
 
-function Diagnosis({ incident, analysis, evidence }) {
+function Diagnosis({ incident, analysis, evidence, trace }) {
+  const isOpen = incident.status !== "resolved";
+  // Only offer a command for a commit we've seen in the service's history
+  const revertable = isOpen && /^[0-9a-f]{7,40}$/.test(evidence.cause?.sha ?? "");
   const steps = analysis.recommended_runbook_steps ?? [];
   return (
     <div className="diagnosis">
       <section aria-labelledby="cause-title">
         <h2 id="cause-title">Likely cause</h2>
         {evidence.cause && <CommitCard commit={evidence.cause} alertAt={incident.started_at} />}
+        {evidence.causeSha && !evidence.cause && trace && (
+          <div className="commit">
+            <h3>Commit <code>{evidence.causeSha}</code></h3>
+            <p>This isn't one of {incident.service}'s recent commits, so check it before you act on it.</p>
+          </div>
+        )}
         <p className="lead">{analysis.root_cause}</p>
         {analysis.user_impact && (
           <>
@@ -71,10 +88,16 @@ function Diagnosis({ incident, analysis, evidence }) {
           </>
         )}
       </section>
-      {steps.length > 0 && (
+      {(steps.length > 0 || revertable) && (
         <section className="next" aria-labelledby="next-title">
-          <h2 id="next-title">{incident.status === "resolved" ? "Recommended fix" : "Do this next"}</h2>
+          <h2 id="next-title">{isOpen ? "Do this next" : "Recommended fix"}</h2>
           <ol>{steps.map((step, i) => <li key={i}>{step}</li>)}</ol>
+          {revertable && (
+            <>
+              <h3>To roll back the change</h3>
+              <CopyCommand command={`git revert --no-edit ${evidence.cause.sha}`} />
+            </>
+          )}
         </section>
       )}
     </div>
@@ -121,7 +144,24 @@ function Doubt({ analysis, alternatives }) {
   );
 }
 
-function Waiting({ run }) {
+function Retrying({ what }) {
+  return (
+    <section className="notice" role="alert">
+      <h2>Couldn't load {what}</h2>
+      <p>Trying again every few seconds.</p>
+    </section>
+  );
+}
+
+function Waiting({ run, incident }) {
+  if (!run && overdue(incident.updated_at)) {
+    return (
+      <section className="notice">
+        <h2>The agent didn't analyze this incident</h2>
+        <p>There's no likely cause or evidence to show.</p>
+      </section>
+    );
+  }
   if (run?.status === "failed") {
     return (
       <section className="notice">
@@ -132,7 +172,7 @@ function Waiting({ run }) {
     );
   }
   return (
-    <section className="notice" role="status">
+    <section className="notice">
       <h2>The agent is investigating</h2>
       <p className="muted">
         It's checking metrics, logs and recent commits. The likely cause shows up here, usually within a minute.
@@ -142,20 +182,27 @@ function Waiting({ run }) {
 }
 
 function Logs({ logs }) {
+  const errors = logs.filter((entry) => /error|critical|fatal/i.test(entry.level)).length;
+  const times = logs.map((entry) => entry.timestamp).sort();
   return (
-    <ol className="logs">
-      {logs.map((entry, i) => (
-        <li key={i}>
-          <time dateTime={entry.timestamp}>{clock(entry.timestamp, true)}</time>
-          <span className={`level level-${entry.level.toLowerCase()}`}>{entry.level}</span>
-          <span className="log-message">{entry.message}</span>
-        </li>
-      ))}
-    </ol>
+    <>
+      <p className="logs-summary">
+        {errors} of these {logs.length} lines are errors, from {clock(times[0], true)} to {clock(times.at(-1), true)} UTC.
+      </p>
+      <ol className="logs">
+        {logs.map((entry, i) => (
+          <li key={i}>
+            <time dateTime={entry.timestamp}>{clock(entry.timestamp, true)}</time>
+            <span className={`level level-${entry.level.toLowerCase()}`}>{entry.level}</span>
+            <span className="log-message">{entry.message}</span>
+          </li>
+        ))}
+      </ol>
+    </>
   );
 }
 
-function Commits({ commits, causeSha }) {
+function Commits({ commits, cause }) {
   return (
     <ul className="rows">
       {commits.map((commit) => (
@@ -164,7 +211,7 @@ function Commits({ commits, causeSha }) {
           <p>{commit.diff_summary}</p>
           <p className="muted small">
             <code>{commit.sha}</code> by {commit.author}, {dateTime(commit.timestamp)}
-            {commit.sha === causeSha && <strong className="is-cause"> Likely cause</strong>}
+            {commit === cause && <strong className="is-cause"> Likely cause</strong>}
           </p>
         </li>
       ))}
@@ -208,16 +255,30 @@ function AlertData({ incident }) {
   );
 }
 
+// Speaks up when a run we watched finishes, not when opening an old incident
+function useAnnounceRun(run, messages) {
+  const watched = useRef(false);
+  const message = run && messages[run.status];
+  useEffect(() => {
+    if (run?.status === "running") watched.current = true;
+    if (!watched.current || !message) return;
+    watched.current = false;
+    announce(message);
+  }, [run?.status, message]);
+}
+
 export default function IncidentDetail() {
   const { id } = useParams();
   const [resolved, setResolved] = useState(null);
-  const [tab, setTab] = useState(null);
+  const [tab, setTab] = useUrlParam("tab");
+  const titleRef = useRef(null);
+  const panelRef = useRef(null);
 
   const live = usePolling(() => api.incident(id), [id], 4000, (i) => i === null || i.status === "resolved");
   const incident = live.data && { ...live.data, ...(resolved ?? {}) };
   const isResolved = incident?.status === "resolved";
 
-  const { data: runs } = usePolling(
+  const { data: runs, error: runsError } = usePolling(
     () => api.runs(id), [id, isResolved], 3000,
     (r) => finished(latest(r, "triage")) && (!isResolved || finished(latest(r, "postmortem")))
   );
@@ -226,20 +287,28 @@ export default function IncidentDetail() {
   // Refetching when the run changes state picks up its final results exactly once
   const runKey = `${id}:${triageRun?.status}`;
   const settled = () => finished(triageRun);
-  const { data: envelope } = usePolling(() => api.analysis(id), [runKey], 4000, settled);
-  const { data: trace } = usePolling(() => api.trace(id), [runKey], 4000, settled);
-  const { data: slack } = usePolling(() => api.slack(id), [runKey, isResolved], 6000);
-  const { data: postmortem } = usePolling(
+  const { data: envelope, error: analysisError } = usePolling(() => api.analysis(id), [runKey], 4000, settled);
+  const { data: trace, error: traceError } = usePolling(() => api.trace(id), [runKey], 4000, settled);
+  const { data: slack, error: slackError } = usePolling(() => api.slack(id), [runKey, isResolved], 6000);
+  const { data: postmortem, error: postmortemError } = usePolling(
     () => (isResolved ? api.postmortem(id) : null), [id, isResolved, postmortemRun?.status], 3000,
     (p) => !isResolved || Boolean(p) || postmortemRun?.status === "failed"
   );
   useTitle(incident?.title);
+  useAnnounceRun(triageRun, {
+    completed: envelope && `Likely cause found: ${envelope.analysis.root_cause}`,
+    failed: "The agent couldn't finish its analysis.",
+  });
+  useAnnounceRun(postmortemRun, {
+    completed: postmortem && "The postmortem is ready.",
+    failed: "The agent couldn't write the postmortem.",
+  });
 
   if (live.data === undefined) {
     return (
       <>
         <Offline error={live.error} />
-        <p className="wrap notice muted" role="status">Loading incident…</p>
+        <div className="wrap"><p className="notice muted">Loading incident…</p></div>
       </>
     );
   }
@@ -249,6 +318,14 @@ export default function IncidentDetail() {
   const evidence = readEvidence(trace, analysis);
   const { logs, commits, runbook, similar } = evidence;
 
+  let postmortemNote = "The agent is writing the postmortem. It shows up here when it's ready.";
+  if (postmortemError) postmortemNote = "Couldn't load the postmortem. Trying again every few seconds.";
+  else if (postmortemRun?.status === "failed") {
+    postmortemNote = "The agent couldn't write the postmortem, so this one needs writing by hand.";
+  } else if (runs && !postmortemRun && overdue(incident.updated_at)) {
+    postmortemNote = "No postmortem was written for this incident.";
+  }
+
   const tabs = [
     isResolved && {
       id: "postmortem",
@@ -256,16 +333,12 @@ export default function IncidentDetail() {
       content: postmortem ? (
         <Markdown text={postmortem.markdown} />
       ) : (
-        <p className="muted" role="status">
-          {postmortemRun?.status === "failed"
-            ? "The agent couldn't write the postmortem, so this one needs writing by hand."
-            : "The agent is writing the postmortem. It shows up here when it's ready."}
-        </p>
+        <p className="muted">{postmortemNote}</p>
       ),
     },
     logs.length > 0 && { id: "logs", label: "Logs", content: <Logs logs={logs} /> },
     commits.length > 0 && {
-      id: "commits", label: "Commits", content: <Commits commits={commits} causeSha={evidence.causeSha} />,
+      id: "commits", label: "Commits", content: <Commits commits={commits} cause={evidence.cause} />,
     },
     runbook && { id: "runbook", label: "Runbook", content: <Markdown text={runbook.content} /> },
     similar.length > 0 && { id: "similar", label: "Past incidents", content: <Similar incidents={similar} /> },
@@ -278,24 +351,38 @@ export default function IncidentDetail() {
 
   const readPostmortem = () => {
     setTab("postmortem");
-    document.getElementById("evidence")?.scrollIntoView();
+    document.getElementById("evidence").scrollIntoView();
+    panelRef.current.focus({ preventScroll: true });
   };
+  const onResolved = (updated) => {
+    setResolved(updated);
+    announce("Incident resolved. The agent is writing the postmortem.");
+    titleRef.current.focus(); // the button that had focus is gone now
+  };
+
+  let diagnosis = null;
+  if (analysis) {
+    diagnosis = <Diagnosis incident={incident} analysis={analysis} evidence={evidence} trace={trace} />;
+  } else if (analysisError || runsError) {
+    diagnosis = <Retrying what="the analysis" />;
+  } else if (envelope !== undefined && runs) {
+    diagnosis = <Waiting run={triageRun} incident={incident} />;
+  }
 
   return (
     <>
       <Offline error={live.error} />
-      <Header incident={incident} onResolved={setResolved} onReadPostmortem={readPostmortem} />
+      <Header incident={incident} titleRef={titleRef} onResolved={onResolved} onReadPostmortem={readPostmortem} />
       <div className="wrap">
-        {analysis ? (
-          <Diagnosis incident={incident} analysis={analysis} evidence={evidence} />
-        ) : (
-          envelope !== undefined && <Waiting run={triageRun} />
-        )}
+        {diagnosis}
         <MetricsChart incident={incident} series={evidence.series} deployAt={evidence.cause?.timestamp} />
         {analysis && <Doubt analysis={analysis} alternatives={evidence.alternatives} />}
         <section className="section" id="evidence" aria-labelledby="evidence-title">
           <h2 id="evidence-title">{isResolved ? "Postmortem and evidence" : "Evidence"}</h2>
-          <Tabs label="Evidence" tabs={tabs} selected={tab} onSelect={setTab} />
+          {(traceError || slackError) && (
+            <p className="form-error load-error" role="alert">Some of the evidence couldn't be loaded. Trying again every few seconds.</p>
+          )}
+          <Tabs panelRef={panelRef} label="Evidence" tabs={tabs} selected={tab} onSelect={setTab} />
           {envelope && (
             <p className="muted small credit">Analyzed by {envelope.model}, {dateTime(envelope.finished_at)}</p>
           )}
