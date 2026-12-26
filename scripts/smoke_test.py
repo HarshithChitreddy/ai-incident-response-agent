@@ -9,16 +9,24 @@ import urllib.request
 import uuid
 from datetime import datetime, timezone
 
+from local_env import setting
 
-def request(url: str, *, method: str = "GET", payload: dict | None = None):
+# keeps the login cookie between requests
+opener = urllib.request.build_opener(urllib.request.HTTPCookieProcessor())
+
+
+def request(url: str, *, method: str = "GET", payload: dict | None = None, secret: str = ""):
     data = json.dumps(payload).encode() if payload is not None else None
+    headers = {"Content-Type": "application/json"} if data is not None else {}
+    if secret:
+        headers["Authorization"] = f"Bearer {secret}"
     req = urllib.request.Request(
         url,
         data=data,
         method=method,
-        headers={"Content-Type": "application/json"} if data is not None else {},
+        headers=headers,
     )
-    with urllib.request.urlopen(req, timeout=10) as response:
+    with opener.open(req, timeout=10) as response:
         body = response.read()
         return response.status, response.headers.get("Content-Type", ""), body
 
@@ -62,6 +70,22 @@ def wait_for_analysis(backend_url: str, incident_id: str, deadline: float) -> di
     raise RuntimeError(f"Agent analysis did not complete for incident {incident_id}")
 
 
+def sign_in(backend_url: str, username: str, password: str) -> None:
+    """Check that the API is closed to strangers, then log in."""
+    try:
+        request(f"{backend_url}/api/v1/incidents")
+    except urllib.error.HTTPError as exc:
+        if exc.code != 401:
+            raise
+    else:
+        raise RuntimeError("Login is on, but incidents were readable without signing in")
+    request(
+        f"{backend_url}/api/v1/auth/login",
+        method="POST",
+        payload={"username": username, "password": password},
+    )
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--backend-url", default="http://localhost:8000")
@@ -79,9 +103,14 @@ def main() -> None:
     if status != 200 or "text/html" not in content_type:
         raise RuntimeError(f"Frontend did not return HTML: HTTP {status}, {content_type}")
 
+    password = setting("DASHBOARD_PASSWORD")
+    if password:
+        sign_in(backend_url, setting("DASHBOARD_USERNAME") or "admin", password)
+
     status, _, body = request(
         f"{backend_url}/api/v1/alerts/webhook",
         method="POST",
+        secret=setting("WEBHOOK_SECRET"),
         payload={
             "version": "4",
             "status": "firing",

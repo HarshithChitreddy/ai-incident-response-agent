@@ -1,16 +1,24 @@
+import logging
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI
-from fastapi.middleware.cors import CORSMiddleware
+from fastapi import Depends, FastAPI
 
-from app.api import alerts, incidents
+from app.api import alerts, auth, incidents
 from app.config import get_settings
 from app.db.session import engine
 from app.models import Base
+from app.services.auth import require_session, require_webhook_secret
+
+logger = logging.getLogger("uvicorn.error")
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
+    if not get_settings().auth_enabled:
+        logger.warning(
+            "Login is off: anyone who can reach this app can use it. "
+            "Set DASHBOARD_PASSWORD and WEBHOOK_SECRET to turn it on."
+        )
     # create_all keeps the demo self-bootstrapping; introduce Alembic only if
     # the schema starts churning after Phase 2
     async with engine.begin() as conn:
@@ -21,16 +29,12 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(title=get_settings().app_name, lifespan=lifespan)
 
-# React dev server (Phase 6) talks to us cross-origin
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=["*"],
-    allow_methods=["*"],
-    allow_headers=["*"],
+# No CORS: nginx and the Vite dev server both proxy /api, so the dashboard is same-origin
+app.include_router(auth.router, prefix="/api/v1")
+app.include_router(
+    alerts.router, prefix="/api/v1", dependencies=[Depends(require_webhook_secret)]
 )
-
-app.include_router(alerts.router, prefix="/api/v1")
-app.include_router(incidents.router, prefix="/api/v1")
+app.include_router(incidents.router, prefix="/api/v1", dependencies=[Depends(require_session)])
 
 
 @app.get("/healthz", tags=["meta"])
