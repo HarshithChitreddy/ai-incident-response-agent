@@ -1,4 +1,5 @@
 import { span } from "../services/format";
+import { findingOf } from "./findings";
 
 const LABELS = {
   query_metrics: "Checked the service's metrics",
@@ -9,7 +10,7 @@ const LABELS = {
   rank_likely_commits: "Ranked the commits by risk",
   predict_severity: "Predicted the severity",
   generate_slack_brief: "Wrote the Slack message",
-  post_slack_message: "Posted to Slack",
+  post_slack_message: "Prepared the Slack post",
 };
 
 function label(step, isLastThought) {
@@ -25,7 +26,14 @@ function took(steps, index) {
   return ms < 1000 ? `${Math.max(ms, 0)} ms` : `${(ms / 1000).toFixed(1)} s`;
 }
 
-export default function AgentSteps({ steps }) {
+// The conclusion comes from the analysis; every other finding from the step itself
+function conclusion(analysis) {
+  if (!analysis) return "";
+  const confidence = typeof analysis.confidence === "number" && `${Math.round(analysis.confidence * 100)}% confident`;
+  return [analysis.root_cause_commit, confidence].filter(Boolean).join(", ");
+}
+
+export default function AgentSteps({ steps, incident, analysis }) {
   const lastThought = steps.findLast((s) => s.name === "triage_agent");
   return (
     <ol className="agent-steps">
@@ -33,8 +41,11 @@ export default function AgentSteps({ steps }) {
         <li key={step.id}>
           <details>
             <summary>
-              <span>{label(step, step === lastThought)}</span>
-              <span className="muted small">
+              <span>{label(step, Boolean(analysis) && step === lastThought)}</span>
+              <span className="finding">
+                {analysis && step === lastThought ? conclusion(analysis) : findingOf(step, { incident })}
+              </span>
+              <span className="muted small tokens">
                 {step.tokens_in > 0 && `${(step.tokens_in + step.tokens_out).toLocaleString("en-US")} tokens`}
               </span>
               <span className="muted small took">{took(steps, i)}</span>

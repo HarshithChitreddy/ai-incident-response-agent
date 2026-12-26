@@ -53,4 +53,11 @@
 }
 .dialog::backdrop { background: rgb(10 11 13 / 0.6); }
 .dialog h2 { margin-bottom: 8px; }
+.choices { display: grid; gap: 2px; margin: 20px 0 0; padding: 0; border: 0; min-width: 0; }
+.choices legend { margin-bottom: 4px; padding: 0; font-weight: 600; }
+.choices legend span { margin-left: 6px; font-weight: 400; }
+.choice { display: flex; align-items: center; gap: 10px; min-height: 40px; cursor: pointer; }
+.choice input { flex: none; width: 18px; height: 18px; margin: 0; accent-color: var(--ink); }
+.choices-row { grid-template-columns: repeat(3, auto); justify-content: start; gap: 0 24px; }
+.dialog .form-error { margin-top: 16px; }
 .dialog-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; }

@@ -22,7 +22,15 @@
 .filter[aria-pressed="true"] { border-color: var(--ink); background: var(--ink); color: var(--bg); }
 .team-filter { display: flex; align-items: center; gap: 10px; font-size: 0.9375rem; }
 .team-filter label { font-weight: 500; }
-.team-filter .input { width: auto; min-height: 40px; padding: 4px 10px; }
+/* the browser pins its own arrow to the edge, so draw one that lines up with the text */
+.team-filter .input {
+  width: auto; min-height: 40px; padding: 4px 38px 4px 12px; appearance: none;
+  background-image:
+    linear-gradient(45deg, transparent 43%, currentColor 43% 57%, transparent 57%),
+    linear-gradient(135deg, transparent 43%, currentColor 43% 57%, transparent 57%);
+  background-position: right 19px center, right 14px center;
+  background-size: 6px 6px; background-repeat: no-repeat;
+}
 .no-match { display: grid; gap: 14px; justify-items: start; }
 
 /* four or more open: rows by severity. Only critical gets the solid color */
@@ -60,9 +68,11 @@
 .live-card:hover { background: color-mix(in srgb, var(--band) 88%, #000); }
 .live-card h2 { font-size: 1.5rem; line-height: 1.2; }
 .live-card .live-cause {
-  margin-top: auto; padding-top: 14px; border-top: 1px solid rgb(255 255 255 / 0.35);
-  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden;
+  display: grid; gap: 4px; margin-top: auto; padding-top: 14px; border-top: 1px solid rgb(255 255 255 / 0.35);
 }
+.live-cause p { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+.live-card strong { font-weight: 600; }
+.row-note { position: relative; margin-top: 2px; font-size: 0.875rem; color: var(--high-text); pointer-events: none; }
 .band-critical { --band: var(--live); }
 .band-high { --band: var(--high); }
 .band-other { --band: var(--calm); }

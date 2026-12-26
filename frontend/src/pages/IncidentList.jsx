@@ -36,7 +36,7 @@ function groupBy(list, keyOf) {
 function matches(incident, query) {
   const text = [
     incident.id, incident.title, incident.service, incident.labels?.team, incident.alertname,
-    incident.severity, incident.root_cause,
+    incident.severity, incident.root_cause, incident.cause_commit_message,
   ].join(" ").toLowerCase();
   return query.toLowerCase().split(/\s+/).every((word) => text.includes(word));
 }
@@ -55,6 +55,7 @@ function IncidentLink({ incident, ...props }) {
 }
 
 function Cause({ incident }) {
+  if (incident.cause_commit_message) return incident.cause_commit_message;
   if (incident.root_cause) return incident.root_cause;
   if (incident.triage_status === "failed") {
     return <><strong className="cause-failed">Analysis failed.</strong> Investigate this one by hand.</>;
@@ -68,7 +69,10 @@ function LiveCard({ incident }) {
     <IncidentLink incident={incident} className={`live-card ${bandClass(incident.severity)}`}>
       <span>{capitalize(incident.severity)}, since {dateTime(incident.started_at)}</span>
       <h2>{incident.title}</h2>
-      <p className="live-cause"><Cause incident={incident} /></p>
+      <div className="live-cause">
+        {incident.cause_commit_message && <strong>{incident.cause_commit_message}</strong>}
+        <p>{incident.root_cause ?? <Cause incident={incident} />}</p>
+      </div>
     </IncidentLink>
   );
 }
@@ -89,7 +93,10 @@ function SeverityGroup({ severity, incidents, showAll }) {
           <li key={i.id}>
             <div>
               <IncidentLink incident={i}>{i.title}</IncidentLink>
-              <p className="row-cause"><Cause incident={i} /></p>
+              <p className="row-cause">{i.cause_commit_message && "Likely cause: "}<Cause incident={i} /></p>
+              {i.labels?.severity && i.labels.severity !== i.severity && (
+                <p className="row-note">The AI set this to {i.severity}. The alert said {i.labels.severity}.</p>
+              )}
             </div>
             <span className="muted">{i.labels?.team ?? i.service}</span>
             <span className="muted since">since {dateTime(i.started_at)}</span>
@@ -160,7 +167,7 @@ function ResolvedTable({ groups, label }) {
                   >
                     {last.title}
                   </button>
-                  <p className="row-cause"><strong>{repeats.length} times.</strong> Latest: <Cause incident={last} /></p>
+                  <p className="row-cause"><strong>{repeats.length} times.</strong> Latest cause: <Cause incident={last} /></p>
                 </td>
                 <td className="muted nowrap">{last.service}</td>
                 <td className={`sev-${last.severity}`}>{capitalize(last.severity)}</td>

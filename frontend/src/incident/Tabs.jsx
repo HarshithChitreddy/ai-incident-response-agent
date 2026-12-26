@@ -1,9 +1,16 @@
-import { useId, useRef } from "react";
+import { useEffect, useId, useRef } from "react";
 
 export default function Tabs({ label, tabs, selected, onSelect, panelRef }) {
   const base = useId();
   const refs = useRef({});
   const current = tabs.find((tab) => tab.id === selected) ?? tabs[0];
+
+  // on a phone the row scrolls, and a tab opened from a link may be past its edge
+  useEffect(() => {
+    const tab = refs.current[current.id];
+    const row = tab?.parentElement;
+    if (row) row.scrollLeft = tab.offsetLeft - (row.clientWidth - tab.offsetWidth) / 2;
+  }, [current.id]);
 
   const onKeyDown = (event) => {
     const index = tabs.indexOf(current);

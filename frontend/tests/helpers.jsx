@@ -10,7 +10,7 @@ export function incident(overrides = {}) {
     id: "aaaaaaaa-0000-4000-8000-000000000001", fingerprint: "fp-1",
     title: "checkout-service error rate at 12.4% (threshold 2%)",
     description: "", alertname: "HighErrorRate", service: "checkout-service",
-    severity: "critical", status: "open", labels: {}, annotations: {}, events: [],
+    severity: "critical", status: "open", labels: {}, annotations: {}, events: [], resolution: null,
     started_at: "2026-07-07T14:02:00Z", resolved_at: null, created_at: NOW, updated_at: NOW,
     triage_status: "completed", root_cause: "The payment timeout was cut to 2 seconds.",
     ...overrides,
